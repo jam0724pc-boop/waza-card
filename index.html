@@ -962,16 +962,16 @@ window.MUSIC=API;
 <script>
 (function(){
 const ZN={m1:"マット①平場",m2:"マット②用具",mo:"モニター"}, ZS={m1:"マット①",m2:"マット②",mo:"モニター"};
-// ---- MEPA-ⅡR の 視点（ためし：移動領域 Lo-6〜Lo-10）----
-// 項目名・見るポイントは、手引書の文を写さず、要点を短く言いかえたもの。評定は手引書で行う。
+// ---- 移動 の 発達 の 視点（ためし）----
+// 見るポイントは、要点を短く 書いた もの。
 const MEPA={
   steps:{3:"第3ステップ　腹這い・四つ這いで移動",4:"第4ステップ　つかまって動く・支えられて歩く",5:"第5ステップ　一人で歩く"},
   items:{
-    "Lo-6":{st:3,t:"手足を交互に動かして腹這いで進む",gap:""},
-    "Lo-7":{st:3,t:"四つ這いで、手足を交互に出して進む",gap:""},
-    "Lo-8":{st:4,t:"固定された物につかまって動き回る",gap:""},
-    "Lo-9":{st:4,t:"支えられて歩く（両脇→腰→両手→片手）",gap:"ぴったりの活動はまだありません。案：大人が持つ棒やフープに両手でつかまって一緒に歩く／手押し車を押して歩く"},
-    "Lo-10":{st:5,t:"一人で歩く（手すり→ハイガード→自由に）",gap:""}
+    "Lo-6":{nm:"腹這いで進む",st:3,t:"手足を交互に動かして腹這いで進む",gap:""},
+    "Lo-7":{nm:"四つ這いで進む",st:3,t:"四つ這いで、手足を交互に出して進む",gap:""},
+    "Lo-8":{nm:"つかまって動く",st:4,t:"固定された物につかまって動き回る",gap:""},
+    "Lo-9":{nm:"支えられて歩く",st:4,t:"支えられて歩く（両脇→腰→両手→片手）",gap:"ぴったりの活動はまだありません。案：大人が持つ棒やフープに両手でつかまって一緒に歩く／手押し車を押して歩く"},
+    "Lo-10":{nm:"一人で歩く",st:5,t:"一人で歩く（手すり→ハイガード→自由に）",gap:""}
   },
   map:{
     9:[["Lo-6","うつぶせで頭を上げて前を見るか。前のものに片手を伸ばそうとするか（ひじで支えて片手を離す、の芽生え）。"]],
@@ -987,6 +987,7 @@ const MEPA={
   }
 };
 const mepaOf=a=>MEPA.map[a.n]||[];
+const mnm=k=>MEPA.items[k].nm;
 const PN={f:"床",c:"車いす",s:"立位"};
 const SRC={"M":"ムーブメント教育（MEPA）","感":"感覚統合あそび","手":"肢体不自由教育の手引書","解":"学習指導要領解説","桐":"桐が丘の実践（松原豊）","新":"今回の提案"};
 const ZONES=["m1","m2"];
@@ -1040,7 +1041,7 @@ function renderRail(){
 function wcard(a){
   const on=selected.has(a.n);
   const ch=[eqChip(a)];if(MUSIC.has(a.id))ch.push('<span class="chip app">♪ 音楽</span>');
-  mepaOf(a).forEach(x=>ch.push(`<span class="chip mepa" title="MEPA-ⅡR 移動 ${x[0]}">${x[0]}</span>`));
+  mepaOf(a).forEach(x=>ch.push(`<span class="chip mepa">${mnm(x[0])}</span>`));
   return `<div class="wcard${on?" on":""}${match(a)?"":" dim"}" data-n="${a.n}">
     <button class="wart" data-wz="${a.n}" aria-label="${a.n} ${esc(a.name)} をくわしく見る">${WAZA.svg(a.id,0.5)}</button>
     <div class="wcb"><span class="no">${a.n}</span><span class="tx"><span class="nm">${nameH(a)}</span><span class="row2"><span class="chips">${ch.join("")}</span><button class="pick" data-pick="${a.n}" aria-pressed="${on}" aria-label="${a.n}をえらぶ">${on?"✓ えらんだ":"えらぶ"}</button></span></span>
@@ -1052,8 +1053,8 @@ function fbar(){
     <span class="fg"><span class="fl">姿勢</span>${b("fp","all","すべて")}${b("fp","f","床")}${b("fp","c","車いす")}${b("fp","s","立位")}</span>
     <span class="fg"><span class="fl">用具</span>${b("fe","all","すべて")}${b("fe","none","マットだけ")}${b("fe","some","用具あり")}</span>
     <span class="fg"><button class="fbtn" data-fm="1" aria-pressed="${state.fm}">♪ 音楽つきだけ</button></span>
-    <span class="fg mepa"><span class="fl">MEPA-ⅡR 移動</span>${b("fl","all","すべて")}${Object.keys(MEPA.items).map(k=>b("fl",k,k)).join("")}</span>
-    ${state.fl!=="all"?`<div class="mepanote"><b>${state.fl}</b>（${MEPA.steps[MEPA.items[state.fl].st]}）：${esc(MEPA.items[state.fl].t)}${(()=>{const xs=ACTS.filter(x=>mepaOf(x).some(m=>m[0]===state.fl));return xs.length?`<br>合う活動：${xs.map(x=>`<button class="mepago" data-wz="${x.n}">${x.n} ${esc(x.name)}（${x.c}）</button>`).join("")}`:""})()}${MEPA.items[state.fl].gap?`<br><span class="gap">${esc(MEPA.items[state.fl].gap)}</span>`:""}</div>`:""}
+    <span class="fg mepa"><span class="fl">移動の発達</span>${b("fl","all","すべて")}${Object.keys(MEPA.items).map(k=>b("fl",k,mnm(k))).join("")}</span>
+    ${state.fl!=="all"?`<div class="mepanote"><b>${mnm(state.fl)}</b>：${esc(MEPA.items[state.fl].t)}${(()=>{const xs=ACTS.filter(x=>mepaOf(x).some(m=>m[0]===state.fl));return xs.length?`<br>合う活動：${xs.map(x=>`<button class="mepago" data-wz="${x.n}">${x.n} ${esc(x.name)}（${x.c}）</button>`).join("")}`:""})()}${MEPA.items[state.fl].gap?`<br><span class="gap">${esc(MEPA.items[state.fl].gap)}</span>`:""}</div>`:""}
     ${filtering()?'<button class="fclear" data-fclear="1">しぼりこみを やめる</button>':""}</div>`;
 }
 function viewCat(){
@@ -1258,7 +1259,7 @@ function renderWaza(){
           <p><b>内容</b>　${esc(a.desc)}</p>${a.point?`<p><b>支援のポイント</b>　${esc(a.point)}</p>`:""}${a.safe?`<p class="sf"><b>安全メモ</b>　${esc(a.safe)}</p>`:""}
           <p><b>用具</b>　${eq.length?esc(eq.join("、")):"マットのみ"}</p>
           <p class="sr">姿勢：${a.p.split("").map(p=>PN[p]).join("／")}</p></details>
-        ${mepaOf(a).length?`<div class="wzmepa"><div class="mh">MEPA-ⅡRの視点（移動）</div>${mepaOf(a).map(x=>`<p><span class="chip mepa">${x[0]}</span> <b>${esc(MEPA.items[x[0]].t)}</b><br><small>${esc(MEPA.steps[MEPA.items[x[0]].st])}</small><br>見るポイント：${esc(x[1])}</p>`).join("")}<p class="mf">評定（＋・±・－）は手引書の方法で行ってください。</p></div>`:""}
+        ${mepaOf(a).length?`<div class="wzmepa"><div class="mh">移動の発達から見るポイント</div>${mepaOf(a).map(x=>`<p><span class="chip mepa">${mnm(x[0])}</span> <b>${esc(MEPA.items[x[0]].t)}</b><br>${esc(x[1])}</p>`).join("")}</div>`:""}
         <button class="wzpick" data-wzpick="${a.n}" aria-pressed="${selected.has(a.n)}">${selected.has(a.n)?"✓ メニューに入っています（押すと外す）":"今日のメニューに入れる"}</button>
       </div>
     </div>${foot}</div>`;
