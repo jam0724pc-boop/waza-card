@@ -339,6 +339,15 @@ ruby rt{font-size:.48em;font-weight:700;letter-spacing:0}
   @keyframes hanaDraw{to{stroke-dashoffset:0}}
   @keyframes ysFly{0%{opacity:1;transform:translate(-50%,-50%) rotate(var(--a)) translateY(0) scale(.6)}100%{opacity:0;transform:translate(-50%,-50%) rotate(var(--a)) translateY(-300px) scale(1.2)}}
 }
+
+.chip.mepa{background:#EEF4FF;border-color:#9DB7E8;color:#1F4E9A;font-weight:700}
+.fg.mepa .fl{color:#1F4E9A}
+.mepanote{flex-basis:100%;background:#EEF4FF;border:1px solid #9DB7E8;border-radius:10px;padding:8px 12px;font-size:14px;line-height:1.6}
+.mepanote .gap{color:#8a4b00}
+.mepago{margin:3px 4px 0 0;padding:2px 10px;border-radius:999px;border:1px solid #9DB7E8;background:#fff;color:#1F4E9A;font:inherit;font-size:13px;font-weight:700;cursor:pointer}
+.wzmepa{background:#EEF4FF;border:1px solid #9DB7E8;border-radius:12px;padding:10px 12px;font-size:14px;line-height:1.6}
+.wzmepa .mh{font-weight:700;color:#1F4E9A;margin-bottom:4px}
+.wzmepa p{margin:6px 0}.wzmepa small{color:#5a6b80}.wzmepa .mf{font-size:12px;color:#5a6b80}
 </style>
 </head>
 <body>
@@ -953,6 +962,31 @@ window.MUSIC=API;
 <script>
 (function(){
 const ZN={m1:"マット①平場",m2:"マット②用具",mo:"モニター"}, ZS={m1:"マット①",m2:"マット②",mo:"モニター"};
+// ---- MEPA-ⅡR の 視点（ためし：移動領域 Lo-6〜Lo-10）----
+// 項目名・見るポイントは、手引書の文を写さず、要点を短く言いかえたもの。評定は手引書で行う。
+const MEPA={
+  steps:{3:"第3ステップ　腹這い・四つ這いで移動",4:"第4ステップ　つかまって動く・支えられて歩く",5:"第5ステップ　一人で歩く"},
+  items:{
+    "Lo-6":{st:3,t:"手足を交互に動かして腹這いで進む",gap:""},
+    "Lo-7":{st:3,t:"四つ這いで、手足を交互に出して進む",gap:""},
+    "Lo-8":{st:4,t:"固定された物につかまって動き回る",gap:""},
+    "Lo-9":{st:4,t:"支えられて歩く（両脇→腰→両手→片手）",gap:"ぴったりの活動はまだありません。案：大人が持つ棒やフープに両手でつかまって一緒に歩く／手押し車を押して歩く"},
+    "Lo-10":{st:5,t:"一人で歩く（手すり→ハイガード→自由に）",gap:""}
+  },
+  map:{
+    9:[["Lo-6","うつぶせで頭を上げて前を見るか。前のものに片手を伸ばそうとするか（ひじで支えて片手を離す、の芽生え）。"]],
+    10:[["Lo-6","左右の手足を交互に動かして進むか。体の向きを変えて出口へ向かえるか。"]],
+    12:[["Lo-6","腹這いのまま、両手を交互に動かしてロープをたぐれるか。"]],
+    13:[["Lo-6","床を手で交互に押して進むか。斜め前のおもちゃへ、おなかを中心に体を回して向かえるか。"]],
+    15:[["Lo-6","ひじで体を支えたまま、片手を床から離しておもちゃに手を伸ばせるか。"]],
+    11:[["Lo-7","四つ這いの姿勢を保てるか。手とひざを交互に出して、まっすぐ進めるか。"]],
+    14:[["Lo-7","手足を交互に出して進むか。曲がるところでも四つ這いのまま進めるか。"]],
+    7:[["Lo-8","つかまって、ひざ立ち→立つ、と姿勢を変えられるか。つかまったまま足を動かそうとするか。"]],
+    27:[["Lo-9","大人に両手・片手を支えられて足を交互に出せるか。支えの位置を少しずつ低くできるか。"],["Lo-10","支えなしで何歩歩けるか（2〜3歩／4歩以上）。手の位置（高い・中くらい・低い）はどこか。"]],
+    33:[["Lo-10","物を持ったままでも、一人で数歩歩けるか。"]]
+  }
+};
+const mepaOf=a=>MEPA.map[a.n]||[];
 const PN={f:"床",c:"車いす",s:"立位"};
 const SRC={"M":"ムーブメント教育（MEPA）","感":"感覚統合あそび","手":"肢体不自由教育の手引書","解":"学習指導要領解説","桐":"桐が丘の実践（松原豊）","新":"今回の提案"};
 const ZONES=["m1","m2"];
@@ -962,10 +996,10 @@ const chainOf=k=>ACTS.filter(a=>a.c===k);
 const KEY="stepup-v2-selected";
 let selected=new Set();
 try{const s=JSON.parse(localStorage.getItem(KEY)||"[]");if(Array.isArray(s))selected=new Set(s.filter(n=>byN[n]))}catch(e){}
-const state={view:"cat",cat:"A",fe:"all",fp:"all",fm:false,open:null};
+const state={view:"cat",cat:"A",fe:"all",fp:"all",fm:false,fl:"all",open:null};
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
-const match=a=>(state.fe==="all"||(state.fe==="none")===!(EQ[a.n]||[]).length)&&(state.fp==="all"||a.p.includes(state.fp))&&(!state.fm||MUSIC.has(a.id));
-const filtering=()=>state.fe!=="all"||state.fp!=="all"||state.fm;
+const match=a=>(state.fe==="all"||(state.fe==="none")===!(EQ[a.n]||[]).length)&&(state.fp==="all"||a.p.includes(state.fp))&&(!state.fm||MUSIC.has(a.id))&&(state.fl==="all"||mepaOf(a).some(x=>x[0]===state.fl));
+const filtering=()=>state.fe!=="all"||state.fp!=="all"||state.fm||state.fl!=="all";
 // 活動名のよみがな
 const YOMI=[["平均台","へいきんだい"],["寝返","ねがえ"],["丸太","まるた"],["三角","さんかく"],["先生","せんせい"],["風船","ふうせん"],["手押","てお"],["2人","ふたり"],["坂","さか"],["立","た"],["上","あ"],["前","まえ"],["車","ぐるま"],["足","あし"],["押","お"],["波","なみ"],["手","て"],["歩","ある"]];
 const YRE=new RegExp(YOMI.map(y=>y[0]).join("|"),"g"),YM=Object.fromEntries(YOMI);
@@ -1006,6 +1040,7 @@ function renderRail(){
 function wcard(a){
   const on=selected.has(a.n);
   const ch=[eqChip(a)];if(MUSIC.has(a.id))ch.push('<span class="chip app">♪ 音楽</span>');
+  mepaOf(a).forEach(x=>ch.push(`<span class="chip mepa" title="MEPA-ⅡR 移動 ${x[0]}">${x[0]}</span>`));
   return `<div class="wcard${on?" on":""}${match(a)?"":" dim"}" data-n="${a.n}">
     <button class="wart" data-wz="${a.n}" aria-label="${a.n} ${esc(a.name)} をくわしく見る">${WAZA.svg(a.id,0.5)}</button>
     <div class="wcb"><span class="no">${a.n}</span><span class="tx"><span class="nm">${nameH(a)}</span><span class="row2"><span class="chips">${ch.join("")}</span><button class="pick" data-pick="${a.n}" aria-pressed="${on}" aria-label="${a.n}をえらぶ">${on?"✓ えらんだ":"えらぶ"}</button></span></span>
@@ -1017,6 +1052,8 @@ function fbar(){
     <span class="fg"><span class="fl">姿勢</span>${b("fp","all","すべて")}${b("fp","f","床")}${b("fp","c","車いす")}${b("fp","s","立位")}</span>
     <span class="fg"><span class="fl">用具</span>${b("fe","all","すべて")}${b("fe","none","マットだけ")}${b("fe","some","用具あり")}</span>
     <span class="fg"><button class="fbtn" data-fm="1" aria-pressed="${state.fm}">♪ 音楽つきだけ</button></span>
+    <span class="fg mepa"><span class="fl">MEPA-ⅡR 移動</span>${b("fl","all","すべて")}${Object.keys(MEPA.items).map(k=>b("fl",k,k)).join("")}</span>
+    ${state.fl!=="all"?`<div class="mepanote"><b>${state.fl}</b>（${MEPA.steps[MEPA.items[state.fl].st]}）：${esc(MEPA.items[state.fl].t)}${(()=>{const xs=ACTS.filter(x=>mepaOf(x).some(m=>m[0]===state.fl));return xs.length?`<br>合う活動：${xs.map(x=>`<button class="mepago" data-wz="${x.n}">${x.n} ${esc(x.name)}（${x.c}）</button>`).join("")}`:""})()}${MEPA.items[state.fl].gap?`<br><span class="gap">${esc(MEPA.items[state.fl].gap)}</span>`:""}</div>`:""}
     ${filtering()?'<button class="fclear" data-fclear="1">しぼりこみを やめる</button>':""}</div>`;
 }
 function viewCat(){
@@ -1221,6 +1258,7 @@ function renderWaza(){
           <p><b>内容</b>　${esc(a.desc)}</p>${a.point?`<p><b>支援のポイント</b>　${esc(a.point)}</p>`:""}${a.safe?`<p class="sf"><b>安全メモ</b>　${esc(a.safe)}</p>`:""}
           <p><b>用具</b>　${eq.length?esc(eq.join("、")):"マットのみ"}</p>
           <p class="sr">姿勢：${a.p.split("").map(p=>PN[p]).join("／")}</p></details>
+        ${mepaOf(a).length?`<div class="wzmepa"><div class="mh">MEPA-ⅡRの視点（移動）</div>${mepaOf(a).map(x=>`<p><span class="chip mepa">${x[0]}</span> <b>${esc(MEPA.items[x[0]].t)}</b><br><small>${esc(MEPA.steps[MEPA.items[x[0]].st])}</small><br>見るポイント：${esc(x[1])}</p>`).join("")}<p class="mf">評定（＋・±・－）は手引書の方法で行ってください。</p></div>`:""}
         <button class="wzpick" data-wzpick="${a.n}" aria-pressed="${selected.has(a.n)}">${selected.has(a.n)?"✓ メニューに入っています（押すと外す）":"今日のメニューに入れる"}</button>
       </div>
     </div>${foot}</div>`;
@@ -1282,7 +1320,7 @@ document.addEventListener("click",e=>{
   const tb=e.target.closest(".tab"); if(tb){state.view=tb.dataset.view;setHash();render();document.getElementById("main").scrollTop=0;return}
   const fk=e.target.closest("[data-fk]");if(fk){state[fk.dataset.fk]=fk.dataset.v;render();return}
   if(e.target.closest("[data-fm]")){state.fm=!state.fm;render();return}
-  if(e.target.closest("[data-fclear]")){state.fz="all";state.fp="all";state.fm=false;render();return}
+  if(e.target.closest("[data-fclear]")){state.fe="all";state.fp="all";state.fm=false;state.fl="all";render();return}
   const mv=e.target.closest("[data-mv]");if(mv){const n=+mv.dataset.mv,d=+mv.dataset.d,zl=[...selected],i=zl.indexOf(n),o=zl[i+d];
     if(o){const arr=[...selected],ia=arr.indexOf(n),ib=arr.indexOf(o);[arr[ia],arr[ib]]=[arr[ib],arr[ia]];selected=new Set(arr);save();render()}return}
   const fb=e.target.closest(".fbtn"); if(fb&&fb.parentElement.id){const g=fb.parentElement.id;state[g]=fb.dataset.v;
