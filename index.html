@@ -376,6 +376,12 @@ button.tapcard.on{box-shadow:0 0 0 3px var(--sel) inset}
 .hdots{display:flex;justify-content:center;gap:8px;margin:6px 0 14px}.hdots i{width:10px;height:10px;border-radius:50%;background:var(--line-strong)}.hdots i.on{background:var(--sel)}
 .hbtns{display:flex;gap:10px}.hb{flex:1;min-height:52px;border-radius:14px;border:1px solid var(--line-strong);background:var(--panel);font:inherit;font-weight:700;font-size:17px;cursor:pointer}
 .hb.main{background:var(--sel);border-color:var(--sel);color:#fff}
+.chk{position:fixed;inset:0;z-index:80;background:var(--bg,#F4F1EA);overflow:auto}
+.chkbar{position:sticky;top:0;display:flex;align-items:center;gap:14px;padding:10px 16px;background:var(--panel);border-bottom:1px solid var(--line-strong);z-index:1}
+.chkbar b{font-size:18px}.chkbar span{color:var(--muted);flex:1}.chkbar .hb{flex:none;min-height:40px;padding:0 18px}
+.chkgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:10px;padding:12px}
+.chkc{background:var(--panel);border:1px solid var(--line-strong);border-radius:10px;overflow:hidden}
+.chka{aspect-ratio:300/134;background:linear-gradient(180deg,#EAF6FF,#fff)}.chkn{padding:4px 8px;font-weight:700;font-size:14px}
 </style>
 </head>
 <body>
@@ -737,6 +743,56 @@ S[6]={figs:[c("hug",1,{x:150},{t:-160,lg:[[-110,-5],[-104,0]],ar:[[-30,10],[-36,
   back:()=>P.mat(60,240),front:(s,G,id)=>P.arrow("M110 70 A40 26 0 0 0 112 128",id,true)};
 S[7]={figs:[T("kneel",1,{x:96,t:-70,ar:[[50,60],[45,55]]},{x:110,ar:[[20,40],[15,35]]}),c("kneel",1,{x:136,t:-40,ar:[[-45,10],[-40,15]],n:10},{x:150,y:F-38,t:-85,lg:[[94,90],[86,90]],ar:[[10,20],[5,15]],n:0})],
   back:()=>P.ball(186,F-28,28),front:()=>""};
+// ---- 転がる 活動：あたま の ほう から 見た 図（丸太 の ように 回りながら 横へ 進む）----
+const ez=u=>u<=0?0:u>=1?1:u*u*(3-2*u);                    // なめらか に うごき はじめ・とまる
+const seg=(s,a,b)=>ez((s-a)/(b-a));
+const RS=1.35;
+function rollKid(cx,cy,ang,o){o=o||{};const pal=PAL.kid,a=ang*RAD,ca=Math.cos(a),sa=Math.sin(a);
+  const L=(x,y)=>[cx+(x*ca-y*sa)*RS,cy+(x*sa+y*ca)*RS];               // 体 の なか の 点 → がめん の 点
+  const poly=(pts,fill,sw)=>`<polygon points="${pts.map(p=>{const q=L(p[0],p[1]);return r1(q[0])+","+r1(q[1])}).join(" ")}" fill="${fill}" stroke="${K}" stroke-width="${sw||1.6}" stroke-linejoin="round"/>`;
+  // どう（かた の はば 36・あつみ 20、まるい しかく）
+  const R=(w,h,r)=>{const pts=[];for(let i=0;i<=24;i++){const t=i/24*2*Math.PI,cx2=Math.cos(t),sy=Math.sin(t);
+    pts.push([Math.sign(cx2)*Math.min(Math.abs(cx2)*w/2*1.25,w/2-r+r*Math.abs(cx2)),Math.sign(sy)*Math.min(Math.abs(sy)*h/2*1.25,h/2-r+r*Math.abs(sy))])}return pts};
+  let h=poly(R(38,22,9),pal.shirt,1.7);
+  h+=poly([[-13,-11.5],[13,-11.5],[13,-6],[-13,-6]],"#FFE2C8",1);            // おなか がわ の しるし
+  if(o.arms){[-1,1].forEach(sd=>{const q=L(sd*13,-2),p=L(sd*17,-14);h+=`<line x1="${r1(q[0])}" y1="${r1(q[1])}" x2="${r1(p[0])}" y2="${r1(p[1])}" stroke="${K}" stroke-width="8" stroke-linecap="round"/><line x1="${r1(q[0])}" y1="${r1(q[1])}" x2="${r1(p[0])}" y2="${r1(p[1])}" stroke="${pal.shirt}" stroke-width="5" stroke-linecap="round"/><circle cx="${r1(p[0])}" cy="${r1(p[1])}" r="4.6" fill="${pal.skin}" stroke="${K}" stroke-width="1.4"/>`})}
+  // あたま（てまえ）：かみ は せなか がわ、はな は おなか がわ
+  const hc=L(0,-1),r=11.5*RS,P2=t=>r1(hc[0]+r*Math.cos(t))+" "+r1(hc[1]+r*Math.sin(t));
+  const back=a+Math.PI/2;                                  // せなか の むき
+  h+=`<circle cx="${r1(hc[0])}" cy="${r1(hc[1])}" r="${r}" fill="${pal.skin}"/>`;
+  h+=`<path d="M${P2(back-1.45)} A${r} ${r} 0 0 1 ${P2(back+1.45)} Z" fill="${pal.hair}"/>`;
+  h+=`<circle cx="${r1(hc[0])}" cy="${r1(hc[1])}" r="${r}" fill="none" stroke="${K}" stroke-width="1.7"/>`;
+  const nz=L(0,-1-11.5-2.5);h+=`<circle cx="${r1(nz[0])}" cy="${r1(nz[1])}" r="2.6" fill="${pal.skin}" stroke="${K}" stroke-width="1.2"/>`;
+  return h;}
+const halfH=ang=>{const a=ang*RAD;return (11*Math.abs(Math.cos(a))+19*Math.abs(Math.sin(a)))*1.35};
+const cap=`<text x="12" y="32" font-size="9" fill="#6B7780" font-family="sans-serif">あたまの ほうから 見た図</text>`;
+const say=(x,y,t,c)=>`<g><rect x="${r1(x-t.length*5.5-6)}" y="${r1(y-11)}" width="${r1(t.length*11+12)}" height="17" rx="8.5" fill="#fff" stroke="${c||OR}" stroke-width="1.3"/><text x="${r1(x)}" y="${r1(y+2)}" font-size="11" text-anchor="middle" fill="${c||OR}" font-family="sans-serif" font-weight="700">${t}</text></g>`;
+const kneelHelper=(x,s2,ar)=>figSvg(joints(lerpO(pose(T("kneel",1,{x,t:-62,ar:ar||[[40,70],[30,60]]}),"A"),pose(T("kneel",1,{x,t:-62,ar:ar||[[40,70],[30,60]]}),"A"),0)));
+function rollScene(s,id,o){
+  let out=cap+P.mat(30,270);const x0=o.x0||118,dist=o.turns*2*Math.PI*14.5*1.35;
+  let u=s;if(o.hold){u=0;for(const [a,b,v0,v1] of o.hold){if(s>=a)u=v0+(v1-v0)*seg(s,a,b)}}   // くぎり ごと に とまる
+  const ang=u*o.turns*360,cx=x0+u*dist,cy=F-halfH(ang)-0.5;
+  if(o.adult) out+=kneelHelper(cx-70,0,[[20,30],[12,22]]);
+  out+=rollKid(cx,cy,ang,o);
+  out+=P.arrow(`M${r1(cx-20)} ${r1(cy-38)} A26 13 0 0 1 ${r1(cx+28)} ${r1(cy-30)}`,id);
+  if(o.labels){const k=((ang%360)+360)%360;if(k<20||k>340)out+=say(cx,cy-52,"せなか ぺったん","#2A68A0");else if(Math.abs(k-180)<20)out+=say(cx,cy-52,"おなか ぺったん","#2A68A0")}
+  if(o.end&&s>0.9)out+=say(cx+34,cy-50,o.end);
+  if(o.start&&s<0.1)out+=say(cx,cy-52,o.start);
+  return out;}
+S[1]={loop:{period:5.2},thumb:0.35,custom:(s,id)=>rollScene(s,id,{turns:1,adult:1,end:"もっと？"})};
+S[2]={loop:{period:5.2},thumb:0.35,custom:(s,id)=>rollScene(s,id,{turns:1,adult:1,arms:1,start:"ピーン！"})};
+S[3]={loop:{period:6.4},thumb:0.5,custom:(s,id)=>rollScene(s,id,{turns:1,labels:1,x0:110,hold:[[0.08,0.42,0,0.5],[0.58,0.92,0.5,1]]})};
+S[4]={music:1,loop:{period:6.4},thumb:0.5,custom:(s,id)=>{
+  const clap=(s>0.02&&s<0.12)||(s>0.52&&s<0.62);
+  const ad=figSvg(joints(pose(T("seiza",-1,{x:248,ar:clap?[[20,-40],[15,-75]]:[[10,-55],[25,-60]]}),"A")));
+  return ad+rollScene(s,id,{turns:1,x0:64,hold:[[0.1,0.42,0,0.5],[0.6,0.92,0.5,1]]})+P.note(210,E(s,60,54))+P.note(226,E(s,76,70))+(clap?P.lines(222,72):"")}};
+S[5]={loop:{period:5.4},thumb:0.45,custom:(s,id)=>{
+  const surf=x=>x<=210?F-34+(x-40)*34/170:F;                // さか の めん の たかさ
+  const u=seg(s,0.1,0.82),x=74+u*152,ang=u*(152/(14.5*1.35))/RAD;
+  const th=x<210?Math.atan(34/170):0,hh=halfH(ang);
+  const cx=x,cy=surf(x)-hh/Math.cos(th)-0.5;
+  return cap+P.wedge(40,210,34)+P.mat(206,290)+rollKid(cx,cy,ang,{})+P.arrow(`M${r1(cx-20)} ${r1(cy-38)} A26 13 0 0 1 ${r1(cx+28)} ${r1(cy-28)}`,id)+(s>0.85?say(cx,cy-52,"ぴたっ！"):"")}};
+
 // B はう・移動する
 S[8]={figs:[T("stand",1,{x:222,t:-78,ar:[[150,170],[160,175]],lg:[[110,95],[70,90]]},{x:252,lg:[[72,90],[108,95]]}),c("supine",-1,{x:126},{x:156})],
   back:(s,G)=>P.cloth([[E(s,86,116),F-2],[E(s,176,206),F-2]],5)+P.rope([[E(s,176,206),F-3],G.f[0].hn]),front:(s,G,id)=>P.arrow(`M${r1(E(s,90,120))} 96 L${r1(E(s,140,170))} 96`,id)};
@@ -887,6 +943,7 @@ S[107]={music:1,figs:[c("sit",1,{x:86,t:-75,ar:[[0,0],[-4,-2]]},{t:-118}),c("sit
 function scene(n,s){
   const spec=S[n];if(!spec)return "";
   const id="ah"+(++UID);
+  if(spec.custom)return `<defs><marker id="${id}" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M2 1L8 5L2 9" fill="none" stroke="${OR}" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></marker></defs>`+P.floor()+spec.custom(s,id);
   const figs=spec.figs.map(f=>joints(lerpO(pose(f,"A"),pose(f,"B"),s)));
   const G={f:figs};
   const order=spec.order||["back",...figs.map((_,i)=>i),"front"];
@@ -896,7 +953,8 @@ function scene(n,s){
   return out;
 }
 window.WAZA={scene,hasMusicNote:n=>!!(S[n]&&S[n].music),count:()=>Object.keys(S).length,
-  svg:(n,s)=>`<svg viewBox="0 18 300 134" width="100%" height="100%" preserveAspectRatio="xMidYMid meet" role="img">${scene(n,s)}</svg>`};
+  mode:n=>(S[n]&&S[n].loop)||null, thumb:n=>(S[n]&&S[n].thumb!=null)?S[n].thumb:0.5,
+  svg:(n,s)=>`<svg viewBox="0 18 300 134" width="100%" height="100%" preserveAspectRatio="xMidYMid meet" role="img">${scene(n,s===0.5?WAZA.thumb(n):s)}</svg>`};
 })();
 
 </script>
@@ -1084,7 +1142,7 @@ function fbar(){
     <span class="fg mepa"><span class="fl">移動の発達</span>${b("fl","all","すべて")}${Object.keys(MEPA.items).map(k=>b("fl",k,mnm(k))).join("")}</span>
     ${state.fl!=="all"?`<div class="mepanote"><b>${mnm(state.fl)}</b>：${esc(MEPA.items[state.fl].t)}${(()=>{const xs=ACTS.filter(x=>mepaOf(x).some(m=>m[0]===state.fl));return xs.length?`<br>合う活動：${xs.map(x=>`<button class="mepago" data-wz="${x.n}">${x.n} ${esc(x.name)}（${x.c}）</button>`).join("")}`:""})()}${MEPA.items[state.fl].gap?`<br><span class="gap">${esc(MEPA.items[state.fl].gap)}</span>`:""}</div>`:""}
     ${filtering()?'<button class="fclear" data-fclear="1">しぼりこみを やめる</button>':""}
-    <span class="fg"><button class="fbtn" data-view="map">全体マップを見る</button></span></div></details>`;
+    <span class="fg"><button class="fbtn" data-view="map">全体マップを見る</button><button class="fbtn" data-chkopen="1">うごきを ぜんぶ 見る</button></span></div></details>`;
 }
 function viewCat(){
   const ch=chainOf(state.cat);let h="";
@@ -1320,14 +1378,32 @@ document.addEventListener("click",e=>{
   const g=e.target.closest("[data-hgo]");if(g){const v=g.dataset.hgo;if(v==="x"){helpI=-1;try{localStorage.setItem(HELP_KEY,"1")}catch(_){}}else helpI=Math.max(0,helpI+(+v));helpRender();return}
 },true);
 document.addEventListener("toggle",e=>{if(e.target.classList&&e.target.classList.contains("ffold"))state.fopen=e.target.open},true);
-setTimeout(()=>{try{if(!localStorage.getItem(HELP_KEY))helpOpen()}catch(_){helpOpen()}},400);
+setTimeout(()=>{if(location.hash==="#check")return;try{if(!localStorage.getItem(HELP_KEY))helpOpen()}catch(_){helpOpen()}},400);
+// ---- うごき の かくにん：42 の 活動 を ぜんぶ うごかして ならべる（アドレス の さいご に #check）----
+function checkOpen(){
+  let r=document.getElementById("chkRoot");if(!r){r=document.createElement("div");r.id="chkRoot";document.body.appendChild(r)}
+  r.innerHTML=`<div class="chk"><div class="chkbar"><b>うごきの確認（42）</b><span>気になる番号を教えてください</span><button class="hb" data-chkclose="1">とじる</button></div>
+    <div class="chkgrid">${ACTS.map(a=>`<div class="chkc"><div class="chka" data-cid="${a.id}">${WAZA.svg(a.id,0.5)}</div><div class="chkn">${a.n} ${esc(a.name)}</div></div>`).join("")}</div></div>`;
+  const t0=performance.now();let last=0;
+  const tick=now=>{if(!document.querySelector(".chk"))return;requestAnimationFrame(tick);if(now-last<80)return;last=now;const t=(now-t0)/1000;
+    document.querySelectorAll(".chka").forEach(el=>{const id=+el.dataset.cid,m=WAZA.mode(id),sv=el.querySelector("svg");
+      const s=m?((t%(m.period||5))/(m.period||5)):0.5-0.5*Math.cos(t/ART_PERIOD*2*Math.PI);try{sv.innerHTML=WAZA.scene(id,s)}catch(e){}})};
+  requestAnimationFrame(tick);
+}
+document.addEventListener("click",e=>{if(e.target.closest("[data-chkclose]")){const r=document.getElementById("chkRoot");if(r)r.innerHTML="";if(location.hash==="#check")history.replaceState(null,"",location.pathname);}
+  if(e.target.closest("[data-chkopen]"))checkOpen()},true);
+if(location.hash==="#check")setTimeout(()=>{try{localStorage.setItem(HELP_KEY,"1")}catch(_){}helpI=-1;helpRender();checkOpen()},500);
+
 
 // ---- イラスト を ゆっくり うごかす（「うごきを とめる」で とまる）----
 const ANIM_KEY="waza-anim-v1";
 let animOn=(()=>{try{const v=localStorage.getItem(ANIM_KEY);if(v!==null)return v==="1"}catch(e){}return !(window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches)})();
 let animT0=performance.now(),animLast=0;
 const ART_PERIOD=3.2;                                   // 1おうふく の びょう
-function artS(){if(!animOn)return 0.5;const t=(performance.now()-animT0)/1000;return 0.5-0.5*Math.cos(t/ART_PERIOD*2*Math.PI)}
+function artS(){const id=wz.n?byN[wz.n].id:null;if(!animOn)return id?WAZA.thumb(id):0.5;const t=(performance.now()-animT0)/1000;
+  const m=id?WAZA.mode(id):null;
+  if(m){const P=m.period||5;return (t%P)/P}                // ひとつ の むき に すすんで、はじめ から くりかえす
+  return 0.5-0.5*Math.cos(t/ART_PERIOD*2*Math.PI)}
 function animLoop(now){
   requestAnimationFrame(animLoop);
   if(!wz.n||!animOn||document.hidden)return;
