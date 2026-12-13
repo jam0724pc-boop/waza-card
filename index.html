@@ -662,17 +662,20 @@ function tube(pts,w,col){const d="M"+pts.map(pt).join(" L");
 // いろ：こども と おとな を わける
 const PAL={kid:{shirt:"#FFA25C",pants:"#5B7FC7",skin:"#FFDDBF",hair:"#5A3E2B"},adult:{shirt:"#6CBFA0",pants:"#6B6F86",skin:"#F6D2B0",hair:"#3B3030"}};
 const palOf=s=>s>=1.2?PAL.adult:PAL.kid;
-function headSvg(c,r,n,pal){const t=n*RAD,s=.4;pal=pal||PAL.kid;
+function headSvg(c,r,n,pal,tt){const t=n*RAD,s=.4;pal=pal||PAL.kid;
   const q=[[c[0]+r*Math.cos(t-s),c[1]+r*Math.sin(t-s)],[c[0]+(r+r*0.42)*Math.cos(t),c[1]+(r+r*0.42)*Math.sin(t)],[c[0]+r*Math.cos(t+s),c[1]+r*Math.sin(t+s)]];
-  const P2=a=>r1(c[0]+r*Math.cos(a))+" "+r1(c[1]+r*Math.sin(a));
-  const a0=t+105*RAD,a1=t+255*RAD;                       // かみのけ：かお の むき の はんたい がわ
+  const P2=(a,k)=>r1(c[0]+r*(k||1)*Math.cos(a))+" "+r1(c[1]+r*(k||1)*Math.sin(a));
+  // かみのけ：あたま の てっぺん（からだ の むき）から うしろ あたま を とおって えりあし まで
+  const top=(tt==null?-90:tt);let d=((n-top)%360+540)%360-180;const sg=d>=0?1:-1;
+  const a0=(top+sg*28)*RAD,a1=(top-sg*150)*RAD,mid=(top-sg*60)*RAD;
+  const ctl=r1(c[0]+r*0.2*Math.cos(mid))+" "+r1(c[1]+r*0.2*Math.sin(mid));
+  const hair=`<path d="M${P2(a0)} A${r1(r)} ${r1(r)} 0 0 ${sg>0?0:1} ${P2(a1)} Q${ctl} ${P2(a0)} Z" fill="${pal.hair}"/>`;
   return `<polygon points="${q.map(x=>r1(x[0])+","+r1(x[1])).join(" ")}" fill="${pal.skin}" stroke="${K}" stroke-width="1.2" stroke-linejoin="round"/>`
-    +`<circle cx="${r1(c[0])}" cy="${r1(c[1])}" r="${r1(r)}" fill="${pal.skin}"/>`
-    +`<path d="M${P2(a0)} A${r1(r)} ${r1(r)} 0 0 1 ${P2(a1)} Z" fill="${pal.hair}"/>`
+    +`<circle cx="${r1(c[0])}" cy="${r1(c[1])}" r="${r1(r)}" fill="${pal.skin}"/>`+hair
     +`<circle cx="${r1(c[0])}" cy="${r1(c[1])}" r="${r1(r)}" fill="none" stroke="${K}" stroke-width="1.7"/>`}
 const handSvg=(p,s,pal)=>`<circle cx="${r1(p[0])}" cy="${r1(p[1])}" r="${r1(2.9*s)}" fill="${(pal||PAL.kid).skin}" stroke="${K}" stroke-width="1.4"/>`;
 function figSvg(J){const d=J.d,pl=palOf(J.s),dk=c=>c;
-  return tube(J.legs[0],d.wl,pl.pants)+tube(J.arms[0],d.wa,pl.shirt)+handSvg(J.hf,J.s,pl)+tube([J.hip,J.neck],d.wt,pl.shirt)+tube(J.legs[1],d.wl,pl.pants)+headSvg(J.head,d.r,J.n,pl)+tube(J.arms[1],d.wa,pl.shirt)+handSvg(J.hn,J.s,pl)}
+  return tube(J.legs[0],d.wl,pl.pants)+tube(J.arms[0],d.wa,pl.shirt)+handSvg(J.hf,J.s,pl)+tube([J.hip,J.neck],d.wt,pl.shirt)+tube(J.legs[1],d.wl,pl.pants)+headSvg(J.head,d.r,J.n,pl,J.t)+tube(J.arms[1],d.wa,pl.shirt)+handSvg(J.hn,J.s,pl)}
 
 // 用具
 const P={
@@ -760,7 +763,7 @@ function rollKid(cx,cy,ang,o){o=o||{};const pal=PAL.kid,a=ang*RAD,ca=Math.cos(a)
   const hc=L(0,-1),r=11.5*RS,P2=t=>r1(hc[0]+r*Math.cos(t))+" "+r1(hc[1]+r*Math.sin(t));
   const back=a+Math.PI/2;                                  // せなか の むき
   h+=`<circle cx="${r1(hc[0])}" cy="${r1(hc[1])}" r="${r}" fill="${pal.skin}"/>`;
-  h+=`<path d="M${P2(back-1.45)} A${r} ${r} 0 0 1 ${P2(back+1.45)} Z" fill="${pal.hair}"/>`;
+  {const fc=back+Math.PI,cp=r1(hc[0]+r*0.3*Math.cos(fc))+" "+r1(hc[1]+r*0.3*Math.sin(fc));h+=`<path d="M${P2(back-2.05)} A${r} ${r} 0 1 1 ${P2(back+2.05)} Q${cp} ${P2(back-2.05)} Z" fill="${pal.hair}"/>`;}
   h+=`<circle cx="${r1(hc[0])}" cy="${r1(hc[1])}" r="${r}" fill="none" stroke="${K}" stroke-width="1.7"/>`;
   const nz=L(0,-1-11.5-2.5);h+=`<circle cx="${r1(nz[0])}" cy="${r1(nz[1])}" r="2.6" fill="${pal.skin}" stroke="${K}" stroke-width="1.2"/>`;
   return h;}
@@ -938,6 +941,315 @@ S[106]={music:1,figs:[T("seiza",1,{x:70,ar:[[30,-10],[25,-15]]},{ar:[[-70,-80],[
   back:()=>P.wc(212,-1),front:(s,G)=>P.balloon(G.f[0].hn[0]+10,G.f[0].hn[1]-12,E(s,10,14))+P.note(146,E(s,60,52))};
 S[107]={music:1,figs:[c("sit",1,{x:86,t:-75,ar:[[0,0],[-4,-2]]},{t:-118}),c("sit",-1,{x:214,t:-112,ar:[[0,0],[-4,-2]]},{t:-70})],
   back:()=>P.mat(40,260),front:(s,G)=>{const a=G.f[0].hn,b=G.f[1].hn;return tube([a,[(a[0]+b[0])/2,(a[1]+b[1])/2+E(s,6,2)],b],5)+P.note(150,E(s,52,46))}};
+
+// ==== うごき 2：すすむ・つづけて うごく・じゅんばん に うごく ====
+const TAU=2*Math.PI;
+const lin=(s,a,b)=>Math.max(0,Math.min(1,(s-a)/(b-a)));
+const glide=u=>u-Math.sin(TAU*u)/TAU;                         // とまって → すすんで → とまる
+const PZ=(sz,base,f,o)=>pose({s:sz,base,f,A:o||{}},"A");      // 角度 の ままの しせい
+const LV=(a,b,k)=>(a&&typeof a==="object"&&!Array.isArray(a))?lerpO(a,b,k):lerpV(a,b,k);
+function kf(ks,s,lin2){if(s<=ks[0][0])return ks[0][1];for(let i=1;i<ks.length;i++){if(s<=ks[i][0]){const a=ks[i-1],b=ks[i];const k=(s-a[0])/((b[0]-a[0])||1);return LV(a[1],b[1],lin2?k:ez(k))}}return ks[ks.length-1][1]}
+// 足 が ゆか（g）に つく ように 高さ を あわせる
+const legDrop=(p)=>{const d=dims(p.s);return Math.max(...p.lg.map(([a,b])=>d.th*Math.sin(a*RAD)+d.sh*Math.sin(b*RAD)))};
+const ground=(p,g)=>{p.y=(g==null?F:g)-1-legDrop(p);return p};
+// からだ ぜんたい を まわす・うごかす
+function rotJ(J,deg,c){const a=deg*RAD,ca=Math.cos(a),sa=Math.sin(a);const R=p=>[c[0]+(p[0]-c[0])*ca-(p[1]-c[1])*sa,c[1]+(p[0]-c[0])*sa+(p[1]-c[1])*ca];
+  const o=Object.assign({},J);["hip","neck","sh","head","top","hn","hf","fn","ff","kn"].forEach(k=>o[k]=R(J[k]));
+  o.arms=J.arms.map(q=>q.map(R));o.legs=J.legs.map(q=>q.map(R));o.n=J.n+deg;o.t=J.t+deg;return o}
+function trJ(J,dx,dy){const M=p=>[p[0]+dx,p[1]+dy];const o=Object.assign({},J);
+  ["hip","neck","sh","head","top","hn","hf","fn","ff","kn"].forEach(k=>o[k]=M(J[k]));o.arms=J.arms.map(q=>q.map(M));o.legs=J.legs.map(q=>q.map(M));return o}
+// て を ねらった ところ へ（ひじ の まがる むき：bend=+1/-1）
+function ik(J,i,tg,bend){const d=J.d,L1=d.ua,L2=d.fa,sh=J.sh;let dx=tg[0]-sh[0],dy=tg[1]-sh[1],D=Math.hypot(dx,dy);const mx=L1+L2-0.4;
+  let t=tg;if(D>mx){t=[sh[0]+dx/D*mx,sh[1]+dy/D*mx];D=mx}if(D<2){D=2}
+  const base=Math.atan2(t[1]-sh[1],t[0]-sh[0]),al=Math.acos(Math.max(-1,Math.min(1,(L1*L1+D*D-L2*L2)/(2*L1*D))));
+  const e=[sh[0]+L1*Math.cos(base+bend*al),sh[1]+L1*Math.sin(base+bend*al)];
+  const o=Object.assign({},J);o.arms=J.arms.slice();o.arms[i]=[sh,e,t];if(i===1)o.hn=t;else o.hf=t;return o}
+const ik2=(J,a,b,bend)=>ik(ik(J,0,a,bend),1,b,bend);
+// あし を ねらった ところ へ
+function ikL(J,i,tg,bend){const d=J.d,L1=d.th,L2=d.sh,hp=J.hip;let dx=tg[0]-hp[0],dy=tg[1]-hp[1],D=Math.hypot(dx,dy);const mx=L1+L2-0.4;
+  let t=tg;if(D>mx){t=[hp[0]+dx/D*mx,hp[1]+dy/D*mx];D=mx}
+  const base=Math.atan2(t[1]-hp[1],t[0]-hp[0]),al=Math.acos(Math.max(-1,Math.min(1,(L1*L1+D*D-L2*L2)/(2*L1*D))));
+  const k=[hp[0]+L1*Math.cos(base+bend*al),hp[1]+L1*Math.sin(base+bend*al)];
+  const o=Object.assign({},J);o.legs=J.legs.slice();o.legs[i]=[hp,k,t];if(i===1){o.fn=t;o.kn=k}else o.ff=t;return o}
+const DR=J=>figSvg(J);
+const fade=(s,h,a)=>{a=a||0.05;const o=Math.max(0,Math.min(1,s/a,(1-s)/a));return o>=1?h:`<g opacity="${o.toFixed(2)}">${h}</g>`};
+const harrow=(x1,x2,y,id)=>P.arrow(`M${r1(x1)} ${r1(y)} L${r1(x2)} ${r1(y)}`,id);
+// あるく（右 むき の 角度 で かく。f=-1 で かがみ に なる）
+const walkG=(ph,amp)=>{amp=amp==null?1:amp;const sw=Math.sin(ph),cw=Math.cos(ph),A=20*amp;const t0=90-A*sw,t1=90+A*sw;
+  const b0=Math.max(0,cw)*34*amp,b1=Math.max(0,-cw)*34*amp;
+  return {lg:[[t0,t0+b0],[t1,t1+b1]],ar:[[90+16*amp*sw,74+16*amp*sw],[90-16*amp*sw,74-16*amp*sw]]}};
+// よつばい（はいはい）：たいかく の て と ひざ が いっしょ に まえ へ
+const crawlG=ph=>{const L=i=>{const p=ph+(i?Math.PI:0);return [Math.sin(p),Math.max(0,Math.cos(p))]};const [a0,l0]=L(0),[a1,l1]=L(1);
+  return {ar:[[90-15*a1,90-15*a1+55*l1],[90-15*a0,90-15*a0+55*l0]],lg:[[95-13*a0,180+22*l0],[85-13*a1,180+22*l1]]}};
+// クマ あるき
+const bearG=ph=>{const L=i=>{const p=ph+(i?Math.PI:0);return [Math.sin(p),Math.max(0,Math.cos(p))]};const [a0,l0]=L(0),[a1,l1]=L(1);
+  return {ar:[[90-15*a1,90-15*a1+40*l1],[90-15*a0,90-15*a0+40*l0]],lg:[[96-14*a0,94-14*a0+34*l0],[84-14*a1,86-14*a1+34*l1]]}};
+// ずりばい：ひじ で かわりばんこ に ひっぱる、ひざ を まげて けりだす
+const bellyG=ph=>{const A=i=>{const p=ph+(i?Math.PI:0),sw=Math.sin(p),lf=Math.max(0,Math.cos(p));return [62-34*sw,-4-26*lf]};
+  const G=i=>{const p=ph+(i?0:Math.PI),b=Math.max(0,Math.sin(p));return [180-6*b,180+38*b]};
+  return {ar:[A(0),A(1)],lg:[G(0),G(1)]}};
+
+// ---------- B すすむ ----------
+// 8 シーツのそり：先生は 子ども を 見ながら うしろ向き に あるいて ひく
+S[8]={loop:{period:6.4},thumb:0.45,custom:(s,id)=>{
+  const u=glide(lin(s,0.08,0.84)),kx=56+u*84,ax=kx+122,ph=-u*3*TAU;
+  const A=joints(ground(PZ(1.3,"stand",-1,Object.assign({x:ax,t:-100},walkG(ph,0.8)))));
+  const kid=joints(PZ(1,"supine",1,{x:kx,n:-80}));
+  const front=[kx+50,F-3];const Ah=ik2(A,[ax-20,F-48],[ax-17,F-46],-1);
+  return P.mat(20,280)+fade(s,P.cloth([[kx-36,F-2],front],5)+DR(kid)+P.rope([front,[ax-18,F-47]])+DR(Ah)+harrow(kx+12,kx+52,96,id))}};
+// 9 スクーターボード で ひっぱって
+S[9]={loop:{period:6.4},thumb:0.45,custom:(s,id)=>{
+  const u=glide(lin(s,0.08,0.84)),kx=60+u*84,ax=kx+126,ph=-u*3*TAU;
+  const A=joints(ground(PZ(1.3,"stand",-1,Object.assign({x:ax,t:-100},walkG(ph,0.8)))));
+  let kid=joints(PZ(1,"prone",1,{x:kx,y:F-18,n:-10}));const hold=[kx+46,F-15];kid=ik2(kid,[hold[0]-1,hold[1]+1],hold,1);
+  const Ah=ik2(A,[ax-20,F-48],[ax-17,F-46],-1);
+  return fade(s,P.scooter(kx+12,48)+DR(kid)+P.rope([hold,[ax-18,F-47]])+DR(Ah)+harrow(kx+12,kx+52,92,id))}};
+// 10 ずりばい トンネル
+S[11]={loop:{period:7},thumb:0.5,custom:(s,id)=>{
+  const u=glide(lin(s,0.06,0.86)),x=252-u*186,ph=u*4*TAU;
+  const J=joints(PZ(1,"prone",-1,Object.assign({x,n:-4},bellyG(ph))));
+  return P.mat(20,280)+fade(s,DR(J))+P.table(150,90,30)+(s<0.9?harrow(x-24,x-54,F-42,id):"")}};
+// 11 はいはい で ゴール
+S[12]={loop:{period:6.6},thumb:0.45,custom:(s,id)=>{
+  const u=glide(lin(s,0.06,0.8)),x=252-u*118,ph=u*3*TAU,g=lin(s,0.78,0.86);
+  let A=joints(PZ(1.3,"kneel",1,{x:46,t:-80,ar:[[10,-20],[0,-30]]}));
+  if(g>0)A=ik2(A,[A.sh[0]+20-g*2,A.sh[1]+8],[A.sh[0]+24-g*2,A.sh[1]+4],1);
+  const J=joints(PZ(1,"four",-1,Object.assign({x,n:25},crawlG(ph))));
+  return P.mat(20,280)+DR(A)+fade(s,DR(J)+(s<0.8?harrow(x-30,x-60,F-46,id):say(x-30,F-50,"ゴール！")))}};
+// 12 スクーターボード ロープ たぐり：て を かわりばんこ に まえ へ
+S[13]={loop:{period:7},thumb:0.5,custom:(s,id)=>{
+  const u=glide(lin(s,0.06,0.86)),x=232-u*150,cyc=u*3,ry=F-38;
+  let J=joints(PZ(1,"prone",-1,{x,y:F-18,n:-6}));
+  const tg=i=>{const p=((cyc+i*0.5)%1+1)%1;let fo,y;if(p<0.6){fo=22-30*(p/0.6);y=ry}else{const q=(p-0.6)/0.4;fo=-8+30*q;y=ry+7*Math.sin(Math.PI*q)}return [J.sh[0]-fo,y]};
+  J=ik(ik(J,0,tg(0),-1),1,tg(1),-1);
+  return P.rope([[20,ry],[290,ry]])+`<line x1="20" y1="${ry-2}" x2="20" y2="${F}" stroke="${K}" stroke-width="3"/>`+fade(s,P.scooter(x-10,48)+DR(J))}};
+// 13 スクーターボード 手 で こぐ：りょうて で ゆか を おして すすむ
+S[16]={loop:{period:7},thumb:0.4,custom:(s,id)=>{
+  const u=glide(lin(s,0.06,0.86)),x=250-u*134,cyc=u*2.5;
+  let J=joints(PZ(1,"prone",-1,{x,y:F-18,n:-6}));
+  const q=((cyc%1)+1)%1;let fo,y;if(q<0.55){fo=24-36*(q/0.55);y=F-4}else{const k=(q-0.55)/0.45;fo=-12+36*k;y=F-4-10*Math.sin(Math.PI*k)}
+  J=ik2(J,[J.sh[0]-fo+3,y],[J.sh[0]-fo,y],-1);
+  return P.balloon(52,F-12,9)+fade(s,P.scooter(x-10,48)+DR(J))}};
+// 14 どうぶつ あるき（クマ）
+S[17]={loop:{period:6.6},thumb:0.45,custom:(s,id)=>{
+  const u=glide(lin(s,0.06,0.86)),x=250-u*150,ph=u*3*TAU;
+  const J=joints(PZ(1,"bear",-1,Object.assign({x,n:55},bearG(ph))));
+  const card=`<rect x="22" y="30" width="50" height="40" rx="5" fill="#fff" stroke="${K}" stroke-width="1.5"/><circle cx="39" cy="42" r="5" fill="#9A6B45" stroke="${K}" stroke-width="1.2"/><circle cx="55" cy="42" r="5" fill="#9A6B45" stroke="${K}" stroke-width="1.2"/><circle cx="47" cy="52" r="12" fill="#9A6B45" stroke="${K}" stroke-width="1.4"/><ellipse cx="47" cy="57" rx="5.5" ry="4" fill="#E8C9A6" stroke="${K}" stroke-width="1"/><circle cx="42" cy="50" r="1.3" fill="${K}"/><circle cx="52" cy="50" r="1.3" fill="${K}"/><circle cx="47" cy="55.5" r="1.4" fill="${K}"/>`;
+  return P.mat(20,280)+card+fade(s,DR(J)+(s<0.88?harrow(x-26,x-56,F-58,id):""))}};
+// 20 ぞうきん ウォーク：て は ぞうきん の うえ、あし で かわりばんこ に けって すすむ
+S[23]={loop:{period:6.6},thumb:0.45,custom:(s,id)=>{
+  const u=glide(lin(s,0.06,0.86)),x=250-u*160,ph=u*4*TAU;
+  const sw=Math.sin(ph),cw=Math.cos(ph);
+  const lg=[[96-16*sw,94-16*sw+38*Math.max(0,cw)],[84+16*sw,86+16*sw+38*Math.max(0,-cw)]];
+  let J=joints(PZ(1,"bear",-1,{x,y:F-37,t:6,n:40,lg}));
+  const hx=J.sh[0]-16;J=ik2(J,[hx+2,F-5],[hx-2,F-5],-1);
+  return P.mat(20,280)+fade(s,P.zokin(hx-4)+DR(J)+(s<0.88?harrow(x-30,x-60,F-58,id):""))}};
+
+// ---------- C・D ----------
+// 6 ゆりかご：まるい せなか で うしろ へ ころん、まえ へ もどる
+S[6]={loop:{period:4.6},thumb:0.3,custom:(s,id)=>{
+  const k=s<0.5?ez(lin(s,0.08,0.42)):1-ez(lin(s,0.58,0.92)),th=72*k,R=15,rad=th*RAD;
+  let J=joints(PZ(1,"hug",1,{x:150}));const C=[J.hip[0]+2,F-R];
+  J=rotJ(J,-th,C);J=trJ(J,-R*rad,0);
+  return P.mat(60,240)+DR(J)+P.arrow("M118 64 A36 18 0 0 1 182 64",id,true)}};
+// 7 ボール に つかまって 立ち上がる：うつぶせ → ひざ立ち → 立つ
+S[7]={loop:{period:7.5},thumb:0.62,custom:(s,id)=>{
+  const bx=214,by=F-22;
+  const kp=[PZ(1,"kneel",1,{x:150,t:-38,n:30,ar:[[20,40],[14,36]]}),
+            PZ(1,"kneel",1,{x:156,t:-80,n:5}),
+            ground(PZ(1,"stand",1,{x:162,t:-84,n:0}))];
+  const p=kf([[0.08,kp[0]],[0.34,kp[1]],[0.48,kp[1]],[0.74,kp[2]]],s);
+  let J=joints(p);const top=[bx-22,by-19];J=ik2(J,[top[0]+2,top[1]+1],[top[0]+6,top[1]],1);
+  let A=joints(PZ(1.3,"kneel",1,{x:96,t:-70}));A=ik2(A,[J.hip[0]-5,J.hip[1]+2],[J.hip[0]-2,J.hip[1]],1);
+  const lab=s>0.76&&s<0.97?say(J.head[0],J.head[1]-20,"たった！"):"";
+  return P.mat(40,270)+DR(A)+P.peanut(bx,by,56,21)+DR(J)+lab}};
+// 15 三角マット で ひじつき：あたま を あげて まえ の おもちゃ を 見る
+S[18]={loop:{period:5},thumb:0.5,custom:(s,id)=>{
+  const k=s<0.5?ez(lin(s,0.1,0.35)):1-ez(lin(s,0.7,0.92));
+  const J=joints(PZ(1,"prone",-1,{x:182,y:F-17-4*k,t:-12-12*k,lg:[[175,175],[172,172]],ar:[[82,-2],[76,-4]],n:LV(45,-10,k)}));
+  const toy=P.ball(96,F-6,6)+(k>0.6?P.lines(96,F-12):"");
+  return P.wedge(118,240,24)+toy+DR(J)}};
+// 16 ゆらされ バランスボール：ボール が ころがる と 子ども も いっしょ に かたむく
+const ballRock=(s,dx,o)=>{const R=o.R,bx=o.bx+dx,by=F-R,deg=dx/R/RAD;
+  const fw=Math.max(0,-dx/o.amp);
+  const p=PZ(1,"prone",-1,{x:o.bx+o.kx,y:F-2*R-6,t:-8,n:LV(60,20,fw),lg:o.lg,ar:LV([[95,100],[90,96]],[[80,84],[76,82]],fw)});
+  let J=rotJ(joints(p),deg,[o.bx,by]);J=trJ(J,dx,0);
+  [0,1].forEach(i=>{const h=i?J.hn:J.hf;if(h[1]>F-3.5)J=ik(J,i,[h[0],F-3.5],-1)});
+  return {J,bx,by};};
+S[27]={loop:{period:5.2},thumb:0.25,custom:(s,id)=>{
+  const dx=-12*Math.sin(TAU*s),R=34,o={R,bx:160,kx:10,amp:12,lg:[[170,175],[166,172]]};
+  const {J,bx,by}=ballRock(s,dx,o);
+  let A=joints(PZ(1.3,"kneel",-1,Object.assign({},TK,{x:248+dx*0.9})));A=ik2(A,[J.hip[0]+12,J.hip[1]-2],[J.hip[0]+8,J.hip[1]],-1);
+  return P.bball(bx,by,R)+DR(J)+DR(A)+P.arrow("M118 36 A44 14 0 0 1 202 36",id,true)}};
+// 17 ボール で まえ へ ころん：て が ゆか に ついたら もどる
+S[19]={loop:{period:5.4},thumb:0.5,custom:(s,id)=>{
+  const k=s<0.5?ez(lin(s,0.1,0.4)):1-ez(lin(s,0.62,0.9)),dx=-20*k,R=28,o={R,bx:162,kx:8,amp:20,lg:[[168,165],[164,160]]};
+  const {J,bx,by}=ballRock(s,dx,o);
+  let A=joints(PZ(1.3,"kneel",-1,Object.assign({},TK,{x:238+dx*0.4})));A=ik2(A,[J.hip[0]+12,J.hip[1]-2],[J.hip[0]+8,J.hip[1]],-1);
+  return P.mat(30,280)+P.ball(bx,by,R)+DR(J)+DR(A)+(k>0.85?say(J.head[0]-10,J.head[1]-26,"ぺたっ"):"")}};
+// 18 ボール で 手押し車：て で まえ へ あるいて、また もどる
+S[21]={loop:{period:6.4},thumb:0.4,custom:(s,id)=>{
+  const k=s<0.5?glide(lin(s,0.06,0.44)):1-glide(lin(s,0.56,0.94)),dx=-30*k,trav=lin(s,0.06,0.44)+lin(s,0.56,0.94),ph=trav*2*TAU,R=22;
+  const bx=184+dx*0.5;
+  const sw=Math.sin(ph),c0=Math.max(0,Math.cos(ph)),c1=Math.max(0,-Math.cos(ph));
+  let J=joints(PZ(1,"prone",-1,{x:176+dx,y:F-2*R-4,t:-26,n:55,lg:[[172,178],[168,176]],ar:[[90-16*sw,90-16*sw+40*c0],[90+16*sw,90+16*sw+40*c1]]}));
+  let A=joints(PZ(1.3,"kneel",-1,{x:252+dx*0.6,t:-66}));A=ik2(A,[J.legs[0][2][0]+2,J.legs[0][2][1]],[J.legs[1][2][0]-2,J.legs[1][2][1]+2],-1);
+  return P.mat(30,280)+P.ball(bx,F-R,R)+DR(J)+DR(A)+P.arrow(`M120 52 L84 52`,id,true)}};
+// 19 つなひき：ひっぱる と ひっぱられる を かわりばんこ に
+S[22]={loop:{period:4.4},thumb:0.25,custom:(s,id)=>{
+  const w=Math.sin(TAU*s),k=(w+1)/2;
+  let C=joints(PZ(1,"sit",1,{x:76-4*w,t:LV(-76,-112,k),n:LV(10,-20,k),ar:[[0,0],[-5,-2]]}));
+  let A=joints(PZ(1.3,"seiza",-1,{x:236-4*w,t:LV(-100,-76,k),ar:[[15,5],[10,0]]}));
+  const mid=[(C.sh[0]+A.sh[0])/2,(C.sh[1]+A.sh[1])/2+6];
+  C=ik2(C,[C.sh[0]+26,C.sh[1]+4],[C.sh[0]+27,C.sh[1]+2],1);A=ik2(A,[A.sh[0]-33,A.sh[1]+6],[A.sh[0]-34,A.sh[1]+4],-1);
+  return DR(C)+DR(A)+P.rope([C.hn,mid,A.hn])+(w>0.6?say(C.head[0],C.head[1]-22,"よいしょ"):"")}};
+// 21 おしあい ずもう：て の ひら を あわせて おしあう
+S[24]={loop:{period:4.4},thumb:0.25,custom:(s,id)=>{
+  const w=Math.sin(TAU*s),cx=156+9*w;
+  let C=joints(PZ(1,"kneel",1,{x:110+6*w,t:-68+8*w,n:10}));
+  let A=joints(PZ(1.3,"kneel",-1,{x:208+6*w,t:-72-6*w}));
+  const tg=[cx,C.sh[1]-2];C=ik2(C,[tg[0]-1,tg[1]+2],[tg[0],tg[1]],1);A=ik2(A,[tg[0]+3,tg[1]+2],[tg[0]+4,tg[1]],-1);
+  return P.mat(40,260)+DR(C)+DR(A)+P.lines(cx,tg[1]-4)}};
+// 22 シーツ の ハンモック：ふりこ の ように ゆっくり ゆれる
+S[25]={music:1,loop:{period:5.6},thumb:0.25,custom:(s,id)=>{
+  const w=Math.sin(TAU*s),bx=150+20*w,by=F-28+5*(1-Math.cos(w*0.9));
+  let A1=joints(PZ(1.3,"stand",1,{x:40,t:-84}));let A2=joints(PZ(1.3,"stand",-1,{x:260,t:-84}));
+  const h1=[64+4*w,F-62],h2=[236+4*w,F-62];A1=ik2(A1,[h1[0]-2,h1[1]+2],h1,1);A2=ik2(A2,[h2[0]+2,h2[1]+2],h2,-1);
+  const cy=by+14,low=0.5*h1[1]+0.5*cy;
+  let J=joints(PZ(1,"supine",-1,{x:bx+12,y:low-6.5}));J=rotJ(J,-6*w,[bx,low]);
+  const sheet=`<path d="M${pt(h1)} Q${r1(bx)} ${r1(cy)} ${pt(h2)} Q${r1(bx)} ${r1(cy+8)} ${pt(h1)} Z" fill="#fff" stroke="${K}" stroke-width="1.8" stroke-linejoin="round"/>`;
+  return DR(A1)+DR(A2)+DR(J)+sheet+P.note(140,52+3*w)+P.note(160,40-3*w)}};
+// 23 先生 の ひざ で おうまさん：ひざ を あげさげ
+S[101]={music:1,loop:{period:2.4},thumb:0.25,custom:(s,id)=>{
+  const b=Math.max(0,Math.sin(TAU*s)),up=b*8;
+  const A=joints(PZ(1.3,"sit",1,{x:96,t:-97,lg:[[-18-10*b,50+10*b],[-14-10*b,55+10*b]],ar:[[25,5],[20,0]]}));
+  let C=joints(PZ(1,"sit",1,{x:A.kn[0]-6,y:A.kn[1]-7,t:-92,lg:[[20,80],[15,78]],n:0}));
+  let A2=ik2(A,[C.hip[0]+6,C.hip[1]-10],[C.hip[0]+8,C.hip[1]-12],1);
+  return P.mat(40,260)+DR(A2)+DR(C)+(b>0.7?say(C.head[0]+34,C.head[1]-4,"パカッ"):"")+P.note(220,58-up*0.5)+P.note(236,76-up*0.5)}};
+// 24 ぎっこん ばったん：かたほう が たおれる と かたほう が おきる
+S[28]={music:1,loop:{period:4},thumb:0.25,custom:(s,id)=>{
+  const w=Math.sin(TAU*s),k=(w+1)/2;
+  let C=joints(PZ(1,"sit",1,{x:110,t:LV(-68,-112,k),n:LV(20,-25,k),lg:[[-30,60],[-26,62]]}));
+  let A=joints(PZ(1.3,"sit",-1,{x:176,t:LV(-112,-68,k),lg:[[-30,60],[-26,62]]}));
+  const mid=[(C.sh[0]+A.sh[0])/2,Math.max(C.sh[1],A.sh[1])+6];
+  C=ik2(C,[mid[0]-2,mid[1]+1],mid,1);A=ik2(A,[mid[0]+2,mid[1]+1],[mid[0]+1,mid[1]],-1);
+  return P.mat(40,270)+DR(A)+DR(C)+P.arrow("M70 46 A30 14 0 0 1 124 46",id,true)+P.note(256,50-2*w)+P.note(272,70-2*w)}};
+// 25 ボール に またがって：ちいさく はずむ
+S[29]={loop:{period:1.8},thumb:0.25,custom:(s,id)=>{
+  const b=Math.max(0,Math.sin(TAU*s)),sq=1-Math.max(0,-Math.sin(TAU*s))*0.08;
+  const r=21*sq,by=F-r,top=by-r;
+  const J=joints(PZ(1,"stand",1,{x:150,y:top-4-6*b,lg:[[82,95],[76,92]],ar:[[70,90],[60,85]]}));
+  let A=joints(PZ(1.3,"kneel",1,{x:96,t:-72}));A=ik2(A,[J.hip[0]-6,J.hip[1]-8],[J.hip[0]-3,J.hip[1]-10],1);
+  return DR(A)+DR(J)+P.peanut(150,by,70,r)+tube(J.legs[1],J.d.wl,PAL.kid.pants)}};
+// 26 そり に すわって バランス：先生 は うしろ向き に あるいて ひく
+S[30]={loop:{period:6.4},thumb:0.45,custom:(s,id)=>{
+  const u=glide(lin(s,0.08,0.84)),kx=64+u*80,ax=kx+118,ph=-u*3*TAU,acc=Math.sin(TAU*u)*(lin(s,0.08,0.84)<1?1:0);
+  const A=joints(ground(PZ(1.3,"stand",-1,Object.assign({x:ax,t:-100},walkG(ph,0.8)))));
+  let C=joints(PZ(1,"sit",1,{x:kx,t:-90-14*acc,n:-6*acc}));const hd=[kx+28,F-8];C=ik2(C,[hd[0]-1,hd[1]],hd,1);
+  const Ah=ik2(A,[ax-20,F-48],[ax-17,F-46],-1);
+  return P.mat(20,280)+fade(s,P.cloth([[kx-22,F-2],[kx+30,F-2]],5)+DR(C)+P.rope([hd,[ax-18,F-47]])+DR(Ah))}};
+// 27 ひくい 平均台 わたり
+S[35]={loop:{period:7},thumb:0.5,custom:(s,id)=>{
+  const u=glide(lin(s,0.06,0.86)),x=236-u*164,ph=u*5*TAU,wb=Math.sin(TAU*s*3)*6;
+  const p=ground(PZ(1,"stand",-1,Object.assign({x},walkG(ph,0.55))),F-14);p.ar=[[-8+wb,4+wb],[188-wb,178-wb]];
+  return P.mat(20,280)+P.beam(40,260,14)+fade(s,DR(joints(p)))}};
+// 28 ビーンズバッグ を のせて あるく
+S[36]={loop:{period:7},thumb:0.5,custom:(s,id)=>{
+  const u=glide(lin(s,0.06,0.86)),x=236-u*164,ph=u*5*TAU;
+  const p=ground(PZ(1,"stand",-1,Object.assign({x,n:0},walkG(ph,0.6))));p.ar=[[60,40],[120,140]];
+  const J=joints(p);
+  return fade(s,DR(J)+P.bag(J.top[0],J.top[1]-3))}};
+// 29 足 で ボール を おす：ころがって 先生 へ、先生 から もどる
+S[38]={loop:{period:6},thumb:0.25,custom:(s,id)=>{
+  const ext=s<0.5?ez(lin(s,0.08,0.22)):1-ez(lin(s,0.72,0.86));
+  const C=joints(PZ(1,"supine",-1,{x:108,lg:LV([[240,150],[236,146]],[[200,186],[196,182]],ext)}));
+  const R=18,foot=C.fn[0]+R;
+  const go=ez(lin(s,0.2,0.42)),back=ez(lin(s,0.58,0.8));
+  const bx=go<1?LV(foot,214,go):LV(214,foot,back),bxx=s>0.82?foot:bx;
+  let A=joints(PZ(1.3,"kneel",-1,{x:262,t:-62}));A=ik2(A,[bxx+R-2,F-R],[bxx+R-1,F-R-4],-1);
+  return P.mat(30,270)+DR(C)+P.bball(bxx,F-R,R)+DR(A)}};
+// 30 スカーフ ひらひら：うで を ふると なみ が つたわる
+S[39]={loop:{period:2.6},thumb:0.3,custom:(s,id)=>{
+  const w=Math.sin(TAU*s);let C=joints(PZ(1,"wc",1,{x:120,ar:[[-20+40*w,-30+40*w],[60,20]]}));
+  const h=C.hf,n=14,len=86;let d=`M${pt(h)}`;for(let i=1;i<=n;i++){const q=i/n,x=h[0]+len*q,y=h[1]+(3+13*q)*Math.sin(TAU*(q*0.7-s))+6*q*w;d+=` L${r1(x)} ${r1(y)}`}
+  return P.wc(120,1)+DR(C)+`<path d="${d}" fill="none" stroke="${K}" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/><path d="${d}" fill="none" stroke="#FF8FB1" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/>`}};
+// 31 風船 ふわふわ：ぽん と ついて、ふわっと おりてくる
+S[41]={loop:{period:4.8},thumb:0.08,custom:(s,id)=>{
+  const hit=s<0.16?ez(lin(s,0.02,0.12)):s>0.84?ez(lin(s,0.84,0.98)):1-ez(lin(s,0.16,0.3));
+  let C=joints(PZ(1,"wc",1,{x:110,ar:[[60,20],LV([20,-20],[-70,-84],hit)]}));
+  const h=C.hn,rise=s<0.12?0:s<0.42?ez(lin(s,0.12,0.42)):1-ez(lin(s,0.42,0.98));
+  const by=h[1]-17-rise*44,bx=h[0]+6+8*Math.sin(TAU*s);
+  return P.wc(110,1)+DR(C)+P.balloon(bx,by,15)+(s>0.02&&s<0.12?P.lines(h[0]+2,h[1]-30):"")}};
+// 32 カラーロープ の なみ：なみ が ずっと ながれる
+S[43]={music:1,loop:{period:2.4},thumb:0.25,custom:(s,id)=>{
+  const w=Math.sin(TAU*s);let C=joints(PZ(1,"wc",1,{x:56,ar:[[20-30*w,0-30*w],[10-30*w,-5-30*w]]}));
+  let A=joints(PZ(1.3,"kneel",-1,{x:254,ar:[[20+30*w,0+30*w],[10+30*w,-5+30*w]]}));
+  const a=C.hn,b=A.hn,n=24;let d=`M${pt(a)}`;for(let i=1;i<=n;i++){const q=i/n,x=a[0]+(b[0]-a[0])*q,base=a[1]+(b[1]-a[1])*q;d+=` L${r1(x)} ${r1(base+20*Math.sin(Math.PI*q)*Math.sin(TAU*(q-s)))}`}
+  return P.wc(56,1)+DR(C)+DR(A)+`<path d="${d}" fill="none" stroke="${K}" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round"/><path d="${d}" fill="none" stroke="#5BB0F0" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>`+P.note(150,40-3*w)}};
+// 33 ボール はこび：もって あるいて、かご に いれる
+S[44]={loop:{period:7},thumb:0.35,custom:(s,id)=>{
+  const u=glide(lin(s,0.06,0.58)),x=64+u*160,ph=u*4*TAU,dn=s<0.86?ez(lin(s,0.62,0.76)):1;
+  const p=ground(PZ(1,"stand",1,Object.assign({x},walkG(ph,0.6))));p.t=-90+44*dn;p.n=40*dn;
+  let J=joints(p);const R=11;const carry=[J.sh[0]+14,J.sh[1]+12],drop=[262,F-30];
+  const inB=s>0.78;const bp=inB?[268,F-12]:LV(carry,drop,dn);
+  if(!inB)J=ik2(J,[bp[0]-6,bp[1]+2],[bp[0]-4,bp[1]],1);else J=ik2(J,[J.sh[0]+18,J.sh[1]+16],[J.sh[0]+20,J.sh[1]+14],1);
+  return P.basket(268)+fade(s,P.bball(bp[0],bp[1],R)+DR(J)+(s>0.8&&s<0.95?say(J.head[0]+6,J.head[1]-22,"できた！"):""),0.04)}};
+// 34 風船 ラリー：かわりばんこ に つく
+S[102]={loop:{period:5},thumb:0.25,custom:(s,id)=>{
+  const gl=s<0.5?ez(lin(s,0.04,0.46)):1-ez(lin(s,0.54,0.96));
+  const hitL=Math.max(0,1-Math.min(Math.abs(s),Math.abs(1-s))/0.12),hitR=Math.max(0,1-Math.abs(s-0.5)/0.12);
+  const C=joints(PZ(1,"sit",1,{x:80,t:-95,ar:LV([[-10,-20],[-5,-15]],[[-60,-70],[-55,-66]],hitL)}));
+  const W=joints(PZ(1,"wc",-1,{x:228,ar:LV([[-10,-20],[-5,-15]],[[-60,-70],[-55,-66]],hitR)}));
+  const x=LV(C.hn[0]+6,W.hn[0]-6,gl),y=LV(C.hn[1]-14,W.hn[1]-14,gl)-4*20*gl*(1-gl);
+  return P.wc(228,-1)+DR(C)+DR(W)+P.balloon(x,y,13)}};
+// 35 タオルボール で キャッチボール
+S[103]={loop:{period:5},thumb:0.3,custom:(s,id)=>{
+  const fl1=lin(s,0.1,0.4),fl2=lin(s,0.6,0.9);
+  const kThrow=s<0.1?ez(lin(s,0,0.1)):0,aThrow=s>0.5&&s<0.6?ez(lin(s,0.5,0.6)):0;
+  let C=joints(PZ(1,"stand",1,{x:70}));let A=joints(PZ(1.3,"kneel",-1,{x:236}));
+  const cH=[C.sh[0]+16,C.sh[1]+6-14*kThrow],aH=[A.sh[0]-20,A.sh[1]+6-16*aThrow];
+  C=ik2(C,[cH[0]-2,cH[1]+3],cH,1);A=ik2(A,[aH[0]+2,aH[1]+3],aH,-1);
+  let bx,by;if(s<0.1){bx=cH[0]+4;by=cH[1]-4}else if(s<0.4){bx=LV(cH[0]+4,aH[0]-4,fl1);by=LV(cH[1]-4,aH[1]-4,fl1)-4*30*fl1*(1-fl1)}
+  else if(s<0.6){bx=aH[0]-4;by=aH[1]-4}else if(s<0.9){bx=LV(aH[0]-4,cH[0]+4,fl2);by=LV(aH[1]-4,cH[1]-4,fl2)-4*30*fl2*(1-fl2)}else{bx=cH[0]+4;by=cH[1]-4}
+  return DR(C)+DR(A)+`<circle cx="${r1(bx)}" cy="${r1(by)}" r="6.5" fill="#fff" stroke="${K}" stroke-width="1.6"/><path d="M${r1(bx-4)} ${r1(by-2)} q4 3 8 0 M${r1(bx-2)} ${r1(by+3)} l3 -6" fill="none" stroke="${K}" stroke-width="1"/>`}};
+// 36 クッション の おふとん：先生 が そっと のせる
+S[65]={loop:{period:6},thumb:0.55,custom:(s,id)=>{
+  const dn=s<0.5?ez(lin(s,0.08,0.36)):1-ez(lin(s,0.84,0.98)),cy=LV(F-46,F-15,dn);
+  let A=joints(PZ(1.3,"kneel",-1,Object.assign({},TK,{x:210})));A=ik2(A,[146,cy-3],[156,cy-3],-1);
+  const C=joints(PZ(1,"supine",-1,{x:150}));
+  return P.mat(30,270)+DR(C)+P.cush(140,cy,46,12)+DR(A)+(dn>0.95&&s<0.82?say(110,F-40,"ずっしり"):"")}};
+// 38 しずかタイム：先生 の て が ゆっくり さする
+S[67]={music:1,loop:{period:5},thumb:0.3,custom:(s,id)=>{
+  const w=(1-Math.cos(TAU*s))/2;const C=joints(PZ(1,"supine",-1,{x:150}));
+  let A=joints(PZ(1.3,"kneel",-1,{x:212,t:-55}));const L=C.legs[1];const p=[LV(L[0][0]+6,L[2][0]-6,w),LV(L[0][1],L[2][1],w)-5];
+  A=ik2(A,[p[0]+6,p[1]],p,-1);
+  return P.mat(30,270)+DR(C)+DR(A)+P.note(110,80-3*w)}};
+// 39 まねっこ トントン：先生 が たたく と 子ども も まねる
+S[105]={music:1,loop:{period:2.4},thumb:0.2,custom:(s,id)=>{
+  const tp=x=>Math.abs(Math.sin(TAU*x)),a=tp(s),b=tp(s-0.12);
+  let A=joints(PZ(1.3,"seiza",1,{x:78}));let C=joints(PZ(1,"wc",-1,{x:210}));
+  const pa=[A.hip[0]+10+8*a,A.hip[1]-14],pc=[C.hip[0]-8-7*b,C.hip[1]-10];
+  A=ik2(A,[pa[0],pa[1]+3],pa,1);C=ik2(C,[pc[0],pc[1]+3],pc,-1);
+  return P.wc(210,-1)+DR(A)+DR(C)+(a<0.25?P.lines(pa[0]+6,pa[1]-2):"")+(b<0.25?P.lines(pc[0]-6,pc[1]-2):"")+say(150,48,"トントン",BL)}};
+// 40 ふうせん しんこきゅう：あげて「すーっ」、おろして「ふーっ」
+S[106]={music:1,loop:{period:7},thumb:0.5,custom:(s,id)=>{
+  const up=s<0.5?ez(lin(s,0.06,0.42)):1-ez(lin(s,0.56,0.92));
+  const A=joints(PZ(1.3,"seiza",1,{x:70,ar:LV([[30,-10],[25,-15]],[[-70,-80],[-75,-85]],up)}));
+  const C=joints(PZ(1,"wc",-1,{x:212,ar:LV([[60,20],[50,10]],[[-80,-90],[-85,-95]],up)}));
+  const t=s>0.06&&s<0.44?"すーっ":s>0.56&&s<0.94?"ふーっ":"";
+  return P.wc(212,-1)+DR(A)+DR(C)+P.balloon(A.hn[0]+10,A.hn[1]-12,LV(10,15,up))+(t?say(150,42,t,BL):"")}};
+// 41 2人 で タオル のび〜
+S[107]={music:1,loop:{period:4.4},thumb:0.25,custom:(s,id)=>{
+  const w=Math.sin(TAU*s),k=(w+1)/2;
+  let C=joints(PZ(1,"sit",1,{x:88,t:LV(-70,-114,k),n:LV(15,-25,k)}));let D=joints(PZ(1,"sit",-1,{x:212,t:LV(-114,-70,k),n:LV(-25,15,k)}));
+  const a=[C.sh[0]+26,C.sh[1]+4],b=[D.sh[0]-26,D.sh[1]+4];C=ik2(C,[a[0]-1,a[1]+2],a,1);D=ik2(D,[b[0]+1,b[1]+2],b,-1);
+  return P.mat(40,260)+DR(C)+DR(D)+tube([C.hn,[(C.hn[0]+D.hn[0])/2,(C.hn[1]+D.hn[1])/2+3],D.hn],5)+P.note(150,50-2*w)}};
+// 42 えらんで おやすみ：ゆっくり 10 かぞえる
+S[69]={music:1,loop:{period:11},thumb:0.3,custom:(s,id)=>{
+  const t=s*11,n=Math.min(10,Math.floor(t)+1),br=Math.sin(TAU*t/2.2);
+  const C=joints(PZ(1,"supine",-1,{x:150,y:F-6.5-0.8*br,lg:[[-155,165],[-150,168]]}));
+  const num=t<10?`<text x="150" y="${r1(70)}" font-size="22" font-weight="700" text-anchor="middle" fill="${BL}" font-family="sans-serif" opacity="${(1-((t%1)*0.6)).toFixed(2)}">${n}</text>`:say(150,64,"おやすみ",BL);
+  return P.mat(30,270)+P.cush(186,F-9,30,14)+DR(C)+num}};
 
 // 描く --------------------------------------------------------------
 function scene(n,s){
