@@ -1395,10 +1395,18 @@ const mnm=k=>MEPA.items[k].nm;
 const PN={f:"床",c:"車いす",s:"立位"};
 const SRC={"M":"ムーブメント教育（MEPA）","感":"感覚統合あそび","手":"肢体不自由教育の手引書","解":"学習指導要領解説","桐":"桐が丘の実践（松原豊）","新":"今回の提案"};
 const ZONES=["m1","m2"];
+// ---- しぼりこみ：つかわない 活動（もとの番号）。もどす ときは ここ から 番号 を けす ----
+const CUT=[12,20,26,30,35,36,37,38,39,40,41,42];
+const RENUM={};
+(()=>{const keep=ACTS.filter(a=>!CUT.includes(a.n));keep.forEach((a,i)=>{RENUM[a.n]=i+1;a.n0=a.n;a.n=i+1});
+  ACTS.length=0;keep.forEach(a=>ACTS.push(a));
+  const used=new Set(ACTS.map(a=>a.c));for(let i=CATS.length-1;i>=0;i--)if(!used.has(CATS[i].k))CATS.splice(i,1);})();
+function reKey(o){const r={};Object.keys(o).forEach(k=>{if(RENUM[k])r[RENUM[k]]=o[k]});Object.keys(o).forEach(k=>delete o[k]);Object.assign(o,r);return o}
+reKey(MEPA.map);
 const byN={}; ACTS.forEach(a=>byN[a.n]=a);
 const catOf=k=>CATS.find(c=>c.k===k);
 const chainOf=k=>ACTS.filter(a=>a.c===k);
-const KEY="stepup-v2-selected";
+const KEY="stepup-v3-selected";
 let selected=new Set();
 try{const s=JSON.parse(localStorage.getItem(KEY)||"[]");if(Array.isArray(s))selected=new Set(s.filter(n=>byN[n]))}catch(e){}
 const state={view:"cat",cat:"A",fe:"all",fp:"all",fm:false,fl:"all",open:null};
@@ -1415,6 +1423,7 @@ const eqOf=n=>EQ[n]||[];
 const menuList=()=>[...selected].map(n=>byN[n]);
 // 名前を、ことばの まとまりで 改行する（「つかま／って」のように とちゅうで 切れないように）
 const NB={3:"せなかぺったん・|おなかぺったん",7:"ボールに|つかまって|立ち上がる",9:"スクーターボードで |ひっぱって",10:"ずりばい|トンネル",11:"はいはいで|ゴール",12:"スクーターボード |ロープたぐり",13:"スクーターボード |手でこぐ",15:"三角マットで|ひじつき",16:"ゆらされ|バランスボール",17:"ボールで|前へころん",18:"ボールで|手押し車",20:"ぞうきん|ウォーク",22:"シーツの|ハンモック",23:"先生のひざで |おうまさん",25:"ボールに|またがって",26:"そりにすわって|バランス",27:"ひくい|平均台わたり",28:"ビーンズバッグを|のせて",29:"足で|ボールを押す",30:"スカーフ|ひらひら",32:"カラーロープの|波",35:"タオルボールで|キャッチボール",36:"クッションの|おふとん",37:"スカーフの|ふわふわ",39:"まねっこ|トントン",40:"ふうせん |しんこきゅう",41:"2人で |タオルのび〜",42:"えらんで |おやすみ"};
+reKey(EQ);reKey(NB);
 const nameH=a=>(NB[a.n]&&NB[a.n].replace(/\|/g,"")===a.name?NB[a.n]:a.name.replace(/ /g," |")).split("|").map(t=>`<span class="nw">${rb(t)}</span>`).join("<wbr>");
 const kidH=t=>esc(t).split(" ").map(w=>`<span class="nw">${w}</span>`).join(" ");
 const eqChip=a=>{const e=eqOf(a.n);return e.length?`<span class="chip eq">用具：${esc(e.join("・"))}</span>`:'<span class="chip noeq">マットだけ</span>'};
@@ -1700,7 +1709,7 @@ setTimeout(()=>{if(location.hash==="#check")return;try{if(!localStorage.getItem(
 // ---- うごき の かくにん：42 の 活動 を ぜんぶ うごかして ならべる（アドレス の さいご に #check）----
 function checkOpen(){
   let r=document.getElementById("chkRoot");if(!r){r=document.createElement("div");r.id="chkRoot";document.body.appendChild(r)}
-  r.innerHTML=`<div class="chk"><div class="chkbar"><b>うごきの確認（42）</b><span>気になる番号を教えてください</span><button class="hb" data-chkclose="1">とじる</button></div>
+  r.innerHTML=`<div class="chk"><div class="chkbar"><b>うごきの確認（${ACTS.length}）</b><span>気になる番号を教えてください</span><button class="hb" data-chkclose="1">とじる</button></div>
     <div class="chkgrid">${ACTS.map(a=>`<div class="chkc"><div class="chka" data-cid="${a.id}">${WAZA.svg(a.id,0.5)}</div><div class="chkn">${a.n} ${esc(a.name)}</div></div>`).join("")}</div></div>`;
   const t0=performance.now();let last=0;
   const tick=now=>{if(!document.querySelector(".chk"))return;requestAnimationFrame(tick);if(now-last<80)return;last=now;const t=(now-t0)/1000;
