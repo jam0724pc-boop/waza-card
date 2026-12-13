@@ -382,6 +382,18 @@ button.tapcard.on{box-shadow:0 0 0 3px var(--sel) inset}
 .chkgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:10px;padding:12px}
 .chkc{background:var(--panel);border:1px solid var(--line-strong);border-radius:10px;overflow:hidden}
 .chka{aspect-ratio:300/134;background:linear-gradient(180deg,#EAF6FF,#fff)}.chkn{padding:4px 8px;font-weight:700;font-size:14px}
+.catbar{flex-direction:column;align-items:stretch;gap:8px}
+.barow{display:flex;gap:6px;align-items:center;overflow-x:auto}
+.barlbl{flex:none;font-size:12px;color:var(--muted);font-weight:700;margin-right:2px}
+.barow:not(.ba) .catbtn{min-height:40px;padding:3px 12px 3px 4px}.barow:not(.ba) .catbtn .lt{width:30px;height:30px}.barow:not(.ba) .catbtn .nm{font-size:14px}
+.babtn{flex:none;display:flex;align-items:center;gap:8px;min-height:54px;padding:4px 18px 4px 12px;border-radius:14px;border:2px solid var(--bc,#7a8);background:var(--panel);font-family:var(--f-display);font-weight:700;font-size:17px;color:var(--ink);text-decoration:none}
+.babtn .ic{font-size:22px}.babtn .ct{background:var(--bc);color:#fff;border-radius:999px;padding:0 9px;font-size:14px}
+.babtn[aria-current="true"]{background:var(--bc);color:#fff}.babtn[aria-current="true"] .ct{background:#fff;color:var(--bc)}
+.babtn.mon{--bc:#6B4FB8}.babtn .ext{font-size:12px;color:#6B4FB8;font-weight:700}
+.bahead{display:flex;gap:16px;align-items:center;justify-content:space-between;background:var(--panel);border:1px solid var(--line-strong);border-left:8px solid var(--bc);border-radius:12px;padding:12px 16px;margin-bottom:12px}
+.bahead h2{margin:0 0 4px;font-size:22px}.bahead h2 small{font-size:13px;color:var(--muted);margin-left:10px;font-weight:700}.bahead p{margin:2px 0;font-size:14px}.bahead .tip{color:var(--muted)}
+.baall{flex:none;min-height:48px;padding:0 18px;border-radius:12px;border:2px solid var(--bc);background:#fff;font-weight:700;color:var(--ink)}
+.chip.bachip{background:var(--bc);color:#fff;border-color:var(--bc)}
 </style>
 </head>
 <body>
@@ -1404,12 +1416,20 @@ const RENUM={};
 function reKey(o){const r={};Object.keys(o).forEach(k=>{if(RENUM[k])r[RENUM[k]]=o[k]});Object.keys(o).forEach(k=>delete o[k]);Object.assign(o,r);return o}
 reKey(MEPA.map);
 const byN={}; ACTS.forEach(a=>byN[a.n]=a);
+// ---- 場（ばしょ）：授業 で 3つ の 場 を まわる ----
+const MONITOR_URL="https://jam0724pc-boop.github.io/dance2/";
+const BA={
+  mat:{nm:"マットの場",ic:"🟦",col:"#3F7FD0",n0:[1,2,3,4,5,6,11,14,15,21,23,24],eq:"マット・三角マット（1つ）",tip:"大人1人で2〜3人を見られます。三角マットは「坂ころころ」と「ひじつき」で使い回します。"},
+  ball:{nm:"ボールの場",ic:"🟠",col:"#E07A2F",n0:[7,16,17,18,25,29],eq:"ピーナッツボール（1つ）・バランスボール（1つ）",tip:"子ども1人に大人1人がつきます。ボールは2つだけで6つの活動ができます。"}
+};
+Object.values(BA).forEach(b=>{b.list=ACTS.filter(a=>b.n0.includes(a.n0)).map(a=>a.n)});
+const baOf=a=>Object.keys(BA).find(k=>BA[k].list.includes(a.n));
 const catOf=k=>CATS.find(c=>c.k===k);
 const chainOf=k=>ACTS.filter(a=>a.c===k);
 const KEY="stepup-v3-selected";
 let selected=new Set();
 try{const s=JSON.parse(localStorage.getItem(KEY)||"[]");if(Array.isArray(s))selected=new Set(s.filter(n=>byN[n]))}catch(e){}
-const state={view:"cat",cat:"A",fe:"all",fp:"all",fm:false,fl:"all",open:null};
+const state={view:"ba",ba:"mat",cat:"A",fe:"all",fp:"all",fm:false,fl:"all",open:null};
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const match=a=>(state.fe==="all"||(state.fe==="none")===!(EQ[a.n]||[]).length)&&(state.fp==="all"||a.p.includes(state.fp))&&(!state.fm||MUSIC.has(a.id))&&(state.fl==="all"||mepaOf(a).some(x=>x[0]===state.fl));
 const filtering=()=>state.fe!=="all"||state.fp!=="all"||state.fm||state.fl!=="all";
@@ -1448,12 +1468,14 @@ function card(a){
 }
 
 function renderRail(){
-  const bar=document.getElementById("cats");bar.hidden=state.view!=="cat";
-  bar.innerHTML=CATS.map(c=>`<button class="catbtn" data-cat="${c.k}" aria-current="${state.cat===c.k}"><span class="lt">${c.k}</span><span class="nm">${esc(c.name)}</span></button>`).join("");
+  const bar=document.getElementById("cats");bar.hidden=state.view!=="cat"&&state.view!=="ba";
+  bar.innerHTML=`<div class="barow ba"><a class="babtn mon" href="${MONITOR_URL}" target="_blank" rel="noopener"><span class="ic">📺</span><span class="nm">モニターの場</span><span class="ext">ひらく ↗</span></a>`+
+    Object.keys(BA).map(k=>`<button class="babtn" data-ba="${k}" style="--bc:${BA[k].col}" aria-current="${state.view==="ba"&&state.ba===k}"><span class="ic">${BA[k].ic}</span><span class="nm">${BA[k].nm}</span><span class="ct">${BA[k].list.length}</span></button>`).join("")+
+    `</div><div class="barow"><span class="barlbl">ぜんぶの活動から</span>`+CATS.map(c=>`<button class="catbtn" data-cat="${c.k}" aria-current="${state.view==="cat"&&state.cat===c.k}"><span class="lt">${c.k}</span><span class="nm">${esc(c.name)}</span></button>`).join("")+`</div>`;
 }
 function wcard(a){
   const on=selected.has(a.n);
-  const ch=[eqChip(a)];if(MUSIC.has(a.id))ch.push('<span class="chip app">♪ 音楽</span>');
+  const bk=baOf(a);const ch=[];if(bk&&state.view!=="ba")ch.push(`<span class="chip bachip" style="--bc:${BA[bk].col}">${BA[bk].nm}</span>`);ch.push(eqChip(a));if(MUSIC.has(a.id))ch.push('<span class="chip app">♪ 音楽</span>');
   mepaOf(a).forEach(x=>ch.push(`<span class="chip mepa">${mnm(x[0])}</span>`));
   return `<button class="wcard tapcard${on?" on":""}${match(a)?"":" dim"}" data-n="${a.n}" data-wz="${a.n}" aria-label="${a.n} ${esc(a.name)} をひらく">
     <span class="wart">${WAZA.svg(a.id,0.5)}</span>${on?'<span class="inmenu">✓ メニュー</span>':""}
@@ -1470,6 +1492,13 @@ function fbar(){
     ${state.fl!=="all"?`<div class="mepanote"><b>${mnm(state.fl)}</b>：${esc(MEPA.items[state.fl].t)}${(()=>{const xs=ACTS.filter(x=>mepaOf(x).some(m=>m[0]===state.fl));return xs.length?`<br>合う活動：${xs.map(x=>`<button class="mepago" data-wz="${x.n}">${x.n} ${esc(x.name)}（${x.c}）</button>`).join("")}`:""})()}${MEPA.items[state.fl].gap?`<br><span class="gap">${esc(MEPA.items[state.fl].gap)}</span>`:""}</div>`:""}
     ${filtering()?'<button class="fclear" data-fclear="1">しぼりこみを やめる</button>':""}
     <span class="fg"><button class="fbtn" data-view="map">全体マップを見る</button><button class="fbtn" data-chkopen="1">うごきを ぜんぶ 見る</button></span></div></details>`;
+}
+function viewBa(){
+  const b=BA[state.ba],xs=b.list.map(n=>byN[n]),allIn=xs.every(a=>selected.has(a.n));
+  let h="";for(let st=1;st<=3;st++){const its=xs.filter(a=>a.s===st);
+    h+=`<section class="wcol s${st}"><b>${STEPS[st].short}　${STEPS[st].name}</b>${its.length?its.map(wcard).join(""):'<p class="emptystep">この段の活動は、ありません。</p>'}</section>`}
+  return `<div class="bahead" style="--bc:${b.col}"><div><h2>${b.ic} ${b.nm}<small>${xs.length}の活動</small></h2><p><b>用具</b>　${esc(b.eq)}</p><p class="tip">${esc(b.tip)}</p></div>
+    <button class="baall" data-baall="1">${allIn?"✓ メニューに入っています":"この場の活動を ぜんぶ メニューに入れる"}</button></div><div class="wcols">${h}</div>`;
 }
 function viewCat(){
   const ch=chainOf(state.cat);let h="";
@@ -1537,11 +1566,11 @@ function viewGuide(){
 }
 
 function render(){
-  document.querySelectorAll(".tab").forEach(t=>t.setAttribute("aria-current",t.dataset.view===state.view?"page":"false"));
+  document.querySelectorAll(".tab").forEach(t=>t.setAttribute("aria-current",(t.dataset.view===state.view||(t.dataset.view==="cat"&&state.view==="ba"))?"page":"false"));
   document.getElementById("badge").textContent=selected.size;
   renderRail();
   const m=document.getElementById("main");
-  m.innerHTML=state.view==="cat"?viewCat():state.view==="map"?viewMap():state.view==="picked"?viewPicked():viewGuide();
+  m.innerHTML=state.view==="ba"?viewBa():state.view==="cat"?viewCat():state.view==="map"?viewMap():state.view==="picked"?viewPicked():viewGuide();
 }
 
 function renderDrawer(){
@@ -1628,7 +1657,7 @@ function starsHTML(){const f=timerFrac(),n=wz.tm.end?Math.ceil(f*5-1e-6):(wz.tm.
 function timerHTML(){const T=[[30,"30びょう"],[60,"1ぷん"],[180,"3ぷん"]];
   return `<div class="wztimer${wz.tm.done?" end":""}">${wz.show?starsHTML():`<svg viewBox="0 0 100 100" class="pie" aria-hidden="true"><circle cx="50" cy="50" r="46" class="pbg"/><path id="pie" class="pfg" d="${pieD(timerFrac())}"/><circle cx="50" cy="50" r="4" class="pc"/></svg>`}
     <div class="tcol"><div id="pielbl" class="tlbl">${timerLbl()}</div><div class="row">${T.map(([t,l])=>`<button class="mbtn" data-tm="${t}" aria-pressed="${wz.tm.total===t&&!!wz.tm.end}">${l}</button>`).join("")}${wz.tm.end?'<button class="mbtn" data-tm="0">とめる</button>':""}</div></div></div>`}
-function seqOf(){return wz.menu&&wz.menu.includes(wz.n)?wz.menu:ACTS.map(x=>x.n)}
+function seqOf(){if(wz.menu&&wz.menu.includes(wz.n))return wz.menu;if(state.view==="ba"&&BA[state.ba].list.includes(wz.n))return BA[state.ba].list;return ACTS.map(x=>x.n)}
 function renderWaza(){
   const a=byN[wz.n],c=catOf(a.c),ch=chainOf(a.c);
   const seq=seqOf(),inMenu=seq===wz.menu,gi=seq.indexOf(a.n),prev=byN[seq[gi-1]],next=byN[seq[gi+1]];
@@ -1774,6 +1803,8 @@ document.addEventListener("click",e=>{
   const op=e.target.closest("[data-open]"); if(op&&op.dataset.open){state.open=+op.dataset.open;renderDrawer();return}
   if(e.target.closest("[data-close]")){const n=state.open;state.open=null;renderDrawer();
     if(state.view==="cat"){const el=document.querySelector(`.cardwrap[data-n="${n}"] .card`);if(el)el.focus({preventScroll:true})}return}
+  const bb=e.target.closest("[data-ba]"); if(bb){state.view="ba";state.ba=bb.dataset.ba;setHash();render();document.getElementById("main").scrollTop=0;return}
+  if(e.target.closest("[data-baall]")){const L=BA[state.ba].list;const all=L.every(n=>selected.has(n));L.forEach(n=>all?selected.delete(n):selected.add(n));save();render();return}
   const cb=e.target.closest("[data-cat]"); if(cb){state.view="cat";state.cat=cb.dataset.cat;setHash();render();document.getElementById("main").scrollTop=0;return}
   const tb=e.target.closest(".tab,[data-view]"); if(tb&&tb.dataset.view){state.view=tb.dataset.view;setHash();render();document.getElementById("main").scrollTop=0;return}
   const fk=e.target.closest("[data-fk]");if(fk){state[fk.dataset.fk]=fk.dataset.v;render();return}
@@ -1796,9 +1827,10 @@ document.addEventListener("click",e=>{
 });
 document.addEventListener("keydown",e=>{if(e.key==="Escape"&&state.open){state.open=null;renderDrawer()}});
 
-function setHash(){const h=state.view==="cat"?"cat-"+state.cat:state.view;if(location.hash!=="#"+h){try{history.replaceState(null,"","#"+h)}catch(e){}}}
+function setHash(){const h=state.view==="cat"?"cat-"+state.cat:state.view==="ba"?"ba-"+state.ba:state.view;if(location.hash!=="#"+h){try{history.replaceState(null,"","#"+h)}catch(e){}}}
 function readHash(){const h=location.hash.slice(1);
   if(/^cat-[A-H]$/.test(h)){state.view="cat";state.cat=h.slice(4)}
+  else if(/^ba-(mat|ball)$/.test(h)){state.view="ba";state.ba=h.slice(3)}
   else if(["map","picked"].includes(h))state.view=h;}
 
 window.addEventListener("hashchange",()=>{readHash();render()});
