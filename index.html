@@ -348,6 +348,34 @@ ruby rt{font-size:.48em;font-weight:700;letter-spacing:0}
 .wzmepa{background:#EEF4FF;border:1px solid #9DB7E8;border-radius:12px;padding:10px 12px;font-size:14px;line-height:1.6}
 .wzmepa .mh{font-weight:700;color:#1F4E9A;margin-bottom:4px}
 .wzmepa p{margin:6px 0}.wzmepa small{color:#5a6b80}.wzmepa .mf{font-size:12px;color:#5a6b80}
+
+/* ===== かんたん そうさ ===== */
+.helpbtn{min-width:44px;min-height:44px;border-radius:999px;border:1px solid var(--line-strong);background:var(--panel);font:inherit;font-weight:700;font-size:20px;cursor:pointer}
+.ffold{margin:0 0 10px}
+.ffold>summary{display:inline-flex;align-items:center;gap:6px;list-style:none;cursor:pointer;min-height:40px;padding:0 16px;border-radius:999px;border:1px solid var(--line-strong);background:var(--panel);font-weight:700;font-size:15px}
+.ffold>summary::-webkit-details-marker{display:none}
+.ffold[open]>summary{background:#EEF4FF;border-color:#9DB7E8;color:#1F4E9A}
+.ffold .fbar{margin-top:8px}
+.fcount{display:inline-grid;place-items:center;min-width:22px;height:22px;border-radius:999px;background:#1F4E9A;color:#fff;font-size:13px}
+button.tapcard{display:block;width:100%;padding:0;text-align:left;font:inherit;color:inherit;cursor:pointer;transition:transform .15s,box-shadow .15s}
+button.tapcard:active{transform:scale(.98)}
+button.tapcard .wart{display:block}
+button.tapcard.on{box-shadow:0 0 0 3px var(--sel) inset}
+.tapcard .inmenu{position:absolute;right:8px;top:8px;background:var(--sel);color:#fff;font-weight:700;font-size:13px;border-radius:999px;padding:2px 10px}
+.tapcard .wcb .chips{display:flex;flex-wrap:wrap;gap:4px}
+.bigshow{display:block;width:100%;min-height:64px;margin:10px 0 6px;border-radius:16px;border:0;background:var(--sel);color:#fff;font-family:var(--f-display);font-weight:700;font-size:24px;cursor:pointer;box-shadow:0 4px 0 rgba(0,0,0,.18)}
+.bigshow:active{transform:translateY(2px);box-shadow:0 2px 0 rgba(0,0,0,.18)}
+.wzfoot.two{grid-template-columns:1fr 1fr}
+.wzteach .wzmepa{margin-top:8px}
+.helpscrim{position:fixed;inset:0;z-index:90;background:rgba(20,30,40,.45);display:grid;place-items:center;padding:20px}
+.helpcard{background:var(--panel);border-radius:24px;max-width:460px;width:100%;padding:24px 26px 20px;text-align:center;box-shadow:0 20px 60px rgba(0,0,0,.25)}
+.helpcard .hstep{color:var(--muted);font-size:14px}
+.helpcard .hic{font-size:64px;line-height:1.2;margin:6px 0}
+.helpcard h2{font-family:var(--f-display);font-size:28px;margin:4px 0 8px}
+.helpcard p{font-size:17px;line-height:1.7;margin:0 0 12px;text-align:left}
+.hdots{display:flex;justify-content:center;gap:8px;margin:6px 0 14px}.hdots i{width:10px;height:10px;border-radius:50%;background:var(--line-strong)}.hdots i.on{background:var(--sel)}
+.hbtns{display:flex;gap:10px}.hb{flex:1;min-height:52px;border-radius:14px;border:1px solid var(--line-strong);background:var(--panel);font:inherit;font-weight:700;font-size:17px;cursor:pointer}
+.hb.main{background:var(--sel);border-color:var(--sel);color:#fff}
 </style>
 </head>
 <body>
@@ -355,8 +383,8 @@ ruby rt{font-size:.48em;font-weight:700;letter-spacing:0}
   <h1>うごきのわざカード</h1>
   <nav class="tabs" aria-label="画面の切りかえ">
     <button class="tab" data-view="cat">わざカード</button>
-    <button class="tab" data-view="map">全体マップ</button>
     <button class="tab" data-view="picked">今日のメニュー<span class="badge" id="badge">0</span></button>
+    <button class="helpbtn" data-help="1" aria-label="つかいかた">？</button>
   </nav>
 </header>
 <div class="body">
@@ -1042,20 +1070,21 @@ function wcard(a){
   const on=selected.has(a.n);
   const ch=[eqChip(a)];if(MUSIC.has(a.id))ch.push('<span class="chip app">♪ 音楽</span>');
   mepaOf(a).forEach(x=>ch.push(`<span class="chip mepa">${mnm(x[0])}</span>`));
-  return `<div class="wcard${on?" on":""}${match(a)?"":" dim"}" data-n="${a.n}">
-    <button class="wart" data-wz="${a.n}" aria-label="${a.n} ${esc(a.name)} をくわしく見る">${WAZA.svg(a.id,0.5)}</button>
-    <div class="wcb"><span class="no">${a.n}</span><span class="tx"><span class="nm">${nameH(a)}</span><span class="row2"><span class="chips">${ch.join("")}</span><button class="pick" data-pick="${a.n}" aria-pressed="${on}" aria-label="${a.n}をえらぶ">${on?"✓ えらんだ":"えらぶ"}</button></span></span>
-      <button class="more" data-wz="${a.n}">くわしく</button></div></div>`;
+  return `<button class="wcard tapcard${on?" on":""}${match(a)?"":" dim"}" data-n="${a.n}" data-wz="${a.n}" aria-label="${a.n} ${esc(a.name)} をひらく">
+    <span class="wart">${WAZA.svg(a.id,0.5)}</span>${on?'<span class="inmenu">✓ メニュー</span>':""}
+    <span class="wcb"><span class="no">${a.n}</span><span class="tx"><span class="nm">${nameH(a)}</span><span class="chips">${ch.join("")}</span></span></span></button>`;
 }
 function fbar(){
   const b=(k,v,l)=>`<button class="fbtn" data-fk="${k}" data-v="${v}" aria-pressed="${state[k]===v}">${l}</button>`;
-  return `<div class="fbar">
+  const nOn=(state.fe!=="all")+(state.fp!=="all")+(state.fm?1:0)+(state.fl!=="all");
+  return `<details class="ffold"${state.fopen||nOn?" open":""}><summary>🔍 しぼりこむ${nOn?`<span class="fcount">${nOn}</span>`:""}</summary><div class="fbar">
     <span class="fg"><span class="fl">姿勢</span>${b("fp","all","すべて")}${b("fp","f","床")}${b("fp","c","車いす")}${b("fp","s","立位")}</span>
     <span class="fg"><span class="fl">用具</span>${b("fe","all","すべて")}${b("fe","none","マットだけ")}${b("fe","some","用具あり")}</span>
     <span class="fg"><button class="fbtn" data-fm="1" aria-pressed="${state.fm}">♪ 音楽つきだけ</button></span>
     <span class="fg mepa"><span class="fl">移動の発達</span>${b("fl","all","すべて")}${Object.keys(MEPA.items).map(k=>b("fl",k,mnm(k))).join("")}</span>
     ${state.fl!=="all"?`<div class="mepanote"><b>${mnm(state.fl)}</b>：${esc(MEPA.items[state.fl].t)}${(()=>{const xs=ACTS.filter(x=>mepaOf(x).some(m=>m[0]===state.fl));return xs.length?`<br>合う活動：${xs.map(x=>`<button class="mepago" data-wz="${x.n}">${x.n} ${esc(x.name)}（${x.c}）</button>`).join("")}`:""})()}${MEPA.items[state.fl].gap?`<br><span class="gap">${esc(MEPA.items[state.fl].gap)}</span>`:""}</div>`:""}
-    ${filtering()?'<button class="fclear" data-fclear="1">しぼりこみを やめる</button>':""}</div>`;
+    ${filtering()?'<button class="fclear" data-fclear="1">しぼりこみを やめる</button>':""}
+    <span class="fg"><button class="fbtn" data-view="map">全体マップを見る</button></span></div></details>`;
 }
 function viewCat(){
   const ch=chainOf(state.cat);let h="";
@@ -1226,6 +1255,9 @@ function renderWaza(){
     <button data-wzgo="${prev?prev.n:""}" ${prev?"":"disabled"}><small>${lblP(prev)}</small>${prev?`${prev.n} ${esc(prev.name)}`:"はじまり"}</button>
     <button class="done${done.has(a.n)?" was":""}" data-wzdone="1">${done.has(a.n)?"✓ できた！":"できた！"}</button>
     <button class="nx" data-wzgo="${next?next.n:""}" ${next?"":"disabled"}><small>${lblN(next)}</small>${next?`${next.n} ${esc(next.name)}`:(inMenu?"メニュー おわり":"おわり")}</button></div>`;
+  const footT=`<div class="wzfoot two">
+    <button data-wzgo="${prev?prev.n:""}" ${prev?"":"disabled"}><small>${lblP(prev)}</small>${prev?`${prev.n} ${esc(prev.name)}`:"はじまり"}</button>
+    <button class="nx" data-wzgo="${next?next.n:""}" ${next?"":"disabled"}><small>${lblN(next)}</small>${next?`${next.n} ${esc(next.name)}`:(inMenu?"メニュー おわり":"おわり")}</button></div>`;
   const title=`<div class="wztitle"><span class="no">${a.n}</span><h2>${nameH(a)}</h2></div>`;
   if(wz.ksN!==wz.n){wz.ks=0;wz.ksN=wz.n}
   const kidl=wz.show
@@ -1242,32 +1274,54 @@ function renderWaza(){
     const path=ch.map((x,j)=>`${j?'<span class="arrow" aria-hidden="true">→</span>':""}<button class="pill s${x.s}${x.n===a.n?" cur":""}" data-wzgo="${x.n}" aria-label="${x.n} ${esc(x.name)}">${x.n}</button>`).join("");
     const eq=eqOf(a.n);
     h=`<div class="wz" role="dialog" aria-modal="true" aria-label="わざカード ${a.n} ${esc(a.name)}">
-    <div class="wzbar"><button class="mbtn" data-wzclose="1">← いちらんへ</button><button class="mbtn showbtn" data-wzshow="1">子どもに みせる</button>
-      ${menuTag||`<div class="wzcats">${CATS.map(k=>`<button class="wzcat${k.k===a.c?" on":""}" data-wzgo="${chainOf(k.k)[0].n}" aria-label="${k.k} ${esc(k.name)}">${k.k}</button>`).join("")}</div>`}<div class="path">${path}</div></div>
+    <div class="wzbar"><button class="mbtn" data-wzclose="1">← もどる</button>${menuTag}</div>
     <div class="wzmain">
       <div class="wzart">${WAZA.svg(a.id,0.5)}${animBtn()}</div>
       <div class="wzinfo">${title}
         <div><span class="stepbadge s${a.s}">${c.k} ${esc(c.name)}　／　${STEPS[a.s].short}　${STEPS[a.s].name}</span></div>
         ${kidl}
+        <button class="bigshow" data-wzshow="1">子どもに みせる</button>
+        <button class="wzpick" data-wzpick="${a.n}" aria-pressed="${selected.has(a.n)}">${selected.has(a.n)?"✓ メニューに入っています（押すと外す）":"今日のメニューに入れる"}</button>
         ${mi?`<div class="wzmus"><div class="lbl">♪ ${esc(mi.label)}</div>
           <div class="row"><button class="mbtn main" data-mus="toggle">${playing?"■ とめる":"▶ おんがく"}</button>
           <button class="mbtn" data-tempo="0.8" aria-pressed="${wz.tempo<1}">おそい</button><button class="mbtn" data-tempo="1" aria-pressed="${wz.tempo===1}">ふつう</button>
           ${mi.cue?`<button class="mbtn cue" data-mus="cue">${esc(mi.cue)}</button>`:""}</div>
           ${mi.stopgo&&wz.sg?`<div class="sgstate ${wz.sg==="とまる"?"stop":"go"}">${wz.sg==="とまる"?"ピタッ！ とまる":"うごく"}</div>`:""}</div>`:""}
-        ${timerHTML()}
-        <details class="wzteach"${wz.teach?" open":""}><summary>先生むけ（内容・支援・安全・用具）</summary>
+        <details class="wzteach"${wz.teach?" open":""}><summary>先生むけ（内容・支援・安全・用具${mepaOf(a).length?"・移動の発達":""}）</summary>
           <p><b>内容</b>　${esc(a.desc)}</p>${a.point?`<p><b>支援のポイント</b>　${esc(a.point)}</p>`:""}${a.safe?`<p class="sf"><b>安全メモ</b>　${esc(a.safe)}</p>`:""}
           <p><b>用具</b>　${eq.length?esc(eq.join("、")):"マットのみ"}</p>
-          <p class="sr">姿勢：${a.p.split("").map(p=>PN[p]).join("／")}</p></details>
-        ${mepaOf(a).length?`<div class="wzmepa"><div class="mh">移動の発達から見るポイント</div>${mepaOf(a).map(x=>`<p><span class="chip mepa">${mnm(x[0])}</span> <b>${esc(MEPA.items[x[0]].t)}</b><br>${esc(x[1])}</p>`).join("")}</div>`:""}
-        <button class="wzpick" data-wzpick="${a.n}" aria-pressed="${selected.has(a.n)}">${selected.has(a.n)?"✓ メニューに入っています（押すと外す）":"今日のメニューに入れる"}</button>
+          <p class="sr">姿勢：${a.p.split("").map(p=>PN[p]).join("／")}</p>
+        ${mepaOf(a).length?`<div class="wzmepa"><div class="mh">移動の発達から見るポイント</div>${mepaOf(a).map(x=>`<p><span class="chip mepa">${mnm(x[0])}</span> <b>${esc(MEPA.items[x[0]].t)}</b><br>${esc(x[1])}</p>`).join("")}</div>`:""}</details>
       </div>
-    </div>${foot}</div>`;
+    </div>${footT}</div>`;
   }
   document.getElementById("wzRoot").innerHTML=h;
   fitArt();
 }
 window.addEventListener("resize",()=>{if(wz.n)fitArt()});
+// ---- はじめて の あんない（3まい）----
+const HELP_KEY="waza-help-v1";
+const HELP=[["👆","しゅるいを えらぶ","上の A〜F から、動きの種類を選びます。しぼりこみたいときは「🔍 しぼりこむ」。"],
+            ["🃏","カードを おす","カードを押すと、動くイラストと手順が出ます。「今日のメニューに入れる」で、授業でつかう活動を集められます。"],
+            ["🧒","子どもに みせる","いちばん大きいボタンで、子ども向けの大きな画面に。タイマーと「できた！」もここにあります。"]];
+let helpI=-1;
+function helpRender(){
+  let r=document.getElementById("helpRoot");if(!r){r=document.createElement("div");r.id="helpRoot";document.body.appendChild(r)}
+  if(helpI<0){r.innerHTML="";return}
+  const [ic,t,d]=HELP[helpI],last=helpI===HELP.length-1;
+  r.innerHTML=`<div class="helpscrim"><div class="helpcard" role="dialog" aria-modal="true" aria-label="つかいかた">
+    <div class="hstep">${helpI+1} / ${HELP.length}</div><div class="hic">${ic}</div><h2>${t}</h2><p>${d}</p>
+    <div class="hdots">${HELP.map((_,i)=>`<i class="${i===helpI?"on":""}"></i>`).join("")}</div>
+    <div class="hbtns">${helpI?'<button class="hb" data-hgo="-1">← もどる</button>':'<button class="hb" data-hgo="x">とじる</button>'}<button class="hb main" data-hgo="${last?"x":"1"}">${last?"はじめる":"つぎ →"}</button></div></div></div>`;
+}
+function helpOpen(){helpI=0;helpRender()}
+document.addEventListener("click",e=>{
+  if(e.target.closest("[data-help]")){helpOpen();return}
+  const g=e.target.closest("[data-hgo]");if(g){const v=g.dataset.hgo;if(v==="x"){helpI=-1;try{localStorage.setItem(HELP_KEY,"1")}catch(_){}}else helpI=Math.max(0,helpI+(+v));helpRender();return}
+},true);
+document.addEventListener("toggle",e=>{if(e.target.classList&&e.target.classList.contains("ffold"))state.fopen=e.target.open},true);
+setTimeout(()=>{try{if(!localStorage.getItem(HELP_KEY))helpOpen()}catch(_){helpOpen()}},400);
+
 // ---- イラスト を ゆっくり うごかす（「うごきを とめる」で とまる）----
 const ANIM_KEY="waza-anim-v1";
 let animOn=(()=>{try{const v=localStorage.getItem(ANIM_KEY);if(v!==null)return v==="1"}catch(e){}return !(window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches)})();
@@ -1318,7 +1372,7 @@ document.addEventListener("click",e=>{
   if(e.target.closest("[data-close]")){const n=state.open;state.open=null;renderDrawer();
     if(state.view==="cat"){const el=document.querySelector(`.cardwrap[data-n="${n}"] .card`);if(el)el.focus({preventScroll:true})}return}
   const cb=e.target.closest("[data-cat]"); if(cb){state.view="cat";state.cat=cb.dataset.cat;setHash();render();document.getElementById("main").scrollTop=0;return}
-  const tb=e.target.closest(".tab"); if(tb){state.view=tb.dataset.view;setHash();render();document.getElementById("main").scrollTop=0;return}
+  const tb=e.target.closest(".tab,[data-view]"); if(tb&&tb.dataset.view){state.view=tb.dataset.view;setHash();render();document.getElementById("main").scrollTop=0;return}
   const fk=e.target.closest("[data-fk]");if(fk){state[fk.dataset.fk]=fk.dataset.v;render();return}
   if(e.target.closest("[data-fm]")){state.fm=!state.fm;render();return}
   if(e.target.closest("[data-fclear]")){state.fe="all";state.fp="all";state.fm=false;state.fl="all";render();return}
